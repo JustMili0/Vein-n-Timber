@@ -1,11 +1,10 @@
 package net.justmili.vnt.content.mechanics.logic;
 
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
+import net.justmili.mcl.v1.common.resources.util.TagUtil;
 import net.justmili.vnt.config.BreakEffectType;
 import net.justmili.vnt.config.Config;
-import net.justmili.vnt.core.util.BlockBreaking;
-import net.justmili.vnt.core.util.BreakEffectsBatch;
-import net.justmili.vnt.core.util.TagUtil;
+import net.justmili.vnt.core.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,12 +23,12 @@ public class Veinminer {
         return Config.shiftToVeinmine == player.isShiftKeyDown();
     }
 
-    public static void mineOreVein(ServerLevel level, ServerPlayer player, BlockState state, BlockPos pos, boolean wasBroken) {
-        if (!wasBroken || !(canSeeVein(player, state) && requireShift(player))) return;
+    public static void mineOreVein(ServerLevel level, ServerPlayer player, BlockState oldState, BlockState newState, BlockPos pos, boolean wasDestroyed) {
+        if (!wasDestroyed || !(canSeeVein(player, oldState) && requireShift(player))) return;
 
         // Mine ore vein and play effects
         var tool = player.getMainHandItem();
-        var ores = BlockBreaking.breadthFirstSearch(level, pos, TagUtil.matchOreTags(state), RADIUS, SIZE);
+        var ores = BlockBreaking.breadthFirstSearch(level, pos, TagUtil.hasSimilarBlockTags(oldState, ConventionalBlockTags.ORES), RADIUS, SIZE);
         var effects = new BreakEffectsBatch(BreakEffectType.VEIN, ores.size());
         for (var ore : ores) {
             if (!level.mayInteract(player, ore)) continue;

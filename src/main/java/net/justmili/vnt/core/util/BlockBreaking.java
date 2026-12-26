@@ -4,7 +4,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.justmili.vnt.config.BreakEffectType;
 import net.justmili.vnt.config.DropPlacements;
 import net.justmili.vnt.core.network.BreakEffectsPacket;
-import net.justmili.vnt.core.util.search.SearchAlgorithms;
+import net.justmili.mcl.v1.common.search.SearchAlgorithms;
+import net.justmili.mcl.v1.common.world.util.Sounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -52,7 +53,7 @@ public class BlockBreaking {
         if (state.isAir() || state.getDestroySpeed(level, pos) < 0) return;
         if (!player.hasCorrectToolForDrops(state)) return;
 
-        BlockBreaking.drop(level, player, tool, state, origin, pos, dropPlace);
+        drop(level, player, tool, state, origin, pos, dropPlace);
         state.spawnAfterBreak(level, pos, tool, true);
         effects.add(pos, state);
 
@@ -120,7 +121,7 @@ public class BlockBreaking {
                 var sound = state.getSoundType();
                 packet = new ClientboundSoundPacket(
                     BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound.getBreakSound()), SoundSource.BLOCKS, x, y, z,
-                    Sounds.randomVolume(sound), Sounds.randomPitch(sound), level.getRandom().nextLong()
+                    Sounds.getBlockVol(sound), Sounds.getBlockPch(sound), level.getRandom().nextLong()
                 );
             }
             var particle = packet == null? new BlockParticleOption(ParticleTypes.BLOCK, state) : null;
@@ -131,7 +132,7 @@ public class BlockBreaking {
                 if (packet != null) {
                     player.connection.send(packet);
                 } else {
-                    level.sendParticles(player, particle, false, /*? if >=1.21.4 {*/false, /*?}*/x, y, z, 20, 0.3, 0.3, 0.3, 0.05);
+                    level.sendParticles(player, particle, false, /*? if >= 1.21.4 {*//*false, *//*?}*/x, y, z, 20, 0.3, 0.3, 0.3, 0.05);
                 }
             }
         }

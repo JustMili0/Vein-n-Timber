@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Player;
 public enum DropPlacements {
     WHERE_BROKEN("default"),
     ORIGIN_POS("origin"),
+    ORIGIN_XZ("origin_xz"),
     PLAYER_POS("player"),
     PLAYER_INV("inventory");
 
@@ -18,6 +19,7 @@ public enum DropPlacements {
         return switch (this) {
             case WHERE_BROKEN -> broken;
             case ORIGIN_POS -> origin;
+            case ORIGIN_XZ -> new BlockPos(origin.getX(), broken.getY(), origin.getZ());
             case PLAYER_POS, PLAYER_INV -> player.blockPosition(); // PLAYER_INV uses this as the spot for what doesn't fit in the inventory
         };
     }

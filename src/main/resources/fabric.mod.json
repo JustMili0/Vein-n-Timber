@@ -4,7 +4,9 @@
   "version": "${mod_version}",
   "name": "${mod_name}",
   "description": "${mod_description}",
-  "authors": ["${mod_authors}"],
+  "authors": [
+    "${mod_authors}"
+  ],
   "contributors": [
     "CallMeArthys - Mod Icon"
   ],
@@ -25,13 +27,14 @@
     ]
   },
   "mixins": [
-    "${mod_id}.mixins.json"
+    "corelibs.mixins.json"
   ],
   "accessWidener": "vein_n_timber.accesswidener",
   "depends": {
+    "minecraft": "${minecraft_version_constraint}",
     "fabricloader": ">=${fabric_loader_version}",
     "fabric-api": ">=${fabric_api_version}",
-    "minecraft": "${minecraft_version_constraint}"
+    "fabric-language-kotlin": ">=${kotlin_version}"
   },
   "recommends": {
     "modmenu": "*"

@@ -3,7 +3,7 @@ package net.justmili.vnt.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.justmili.vnt.core.network.BreakEffectsPacket;
-import net.justmili.vnt.core.util.Sounds;
+import net.justmili.mcl.v1.common.world.util.Sounds;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
@@ -33,7 +33,7 @@ public class BreakEffectsPlayer {
                 level.levelEvent(2001, pos, stateIds[index]);
             } else if (sounds) {
                 var sound = state.getSoundType();
-                level.playLocalSound(pos, sound.getBreakSound(), SoundSource.BLOCKS, Sounds.randomVolume(sound), Sounds.randomPitch(sound), false);
+                level.playLocalSound(pos, sound.getBreakSound(), SoundSource.BLOCKS, Sounds.getBlockVol(sound), Sounds.getBlockPch(sound), false);
             } else {
                 level.addDestroyBlockEffect(pos, state);
             }

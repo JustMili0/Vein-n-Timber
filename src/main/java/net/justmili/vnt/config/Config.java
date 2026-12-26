@@ -32,20 +32,12 @@ public class Config {
     public static FloatColor inactiveOutlineColor;
     public static FloatColor activeOutlineColor;
 
-    public static void initCommon() { // Create as common-server-priority
-        shiftToVeinmine = true;
-        shiftToTimber = false;
-        maxVeinSize = 64;
-        maxTrunkSize = 256;
-        maxLeavesSize = 256;
-        breakTreeLeaves = true;
-        leavesDamageTool = false;
-        veinDropPlace = DropPlacements.ORIGIN_POS;
-        trunkDropPlace = DropPlacements.WHERE_BROKEN;
-        leavesDropPlace = DropPlacements.WHERE_BROKEN;
-        includeLeavesDrops = false;
-        replantTrees = true;
+    public static void initClient() {
+        inactiveOutlineColor = new FloatColor(0.6f, 0.4f);
+        activeOutlineColor = new FloatColor(0.6f, 1f);
+    }
 
+    public static void initCommonClient() { // Common with Client Priority
         // Somewhat shared by server and client
         // If client doesn't have the mod installed, mod uses server defaults to play sounds
         // Otherwise, it plays from client's config
@@ -57,8 +49,18 @@ public class Config {
         leavesBreakSoundPercentage = 0.02f;
     }
 
-    public static void initClient() {
-        inactiveOutlineColor = new FloatColor(0.6f, 0.4f);
-        activeOutlineColor = new FloatColor(0.6f, 1f);
+    public static void initCommon() {
+        shiftToVeinmine = true;
+        shiftToTimber = false;
+        maxVeinSize = 64;
+        maxTrunkSize = 256;
+        maxLeavesSize = 256;
+        breakTreeLeaves = true;
+        leavesDamageTool = false;
+        veinDropPlace = DropPlacements.ORIGIN_POS;
+        trunkDropPlace = DropPlacements.ORIGIN_XZ;
+        leavesDropPlace = DropPlacements.WHERE_BROKEN;
+        includeLeavesDrops = false;
+        replantTrees = true;
     }
 }

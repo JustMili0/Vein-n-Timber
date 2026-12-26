@@ -1,6 +1,6 @@
 package net.justmili.vnt.core.util;
 
-import net.justmili.vnt.core.util.search.SearchAlgorithms;
+import net.justmili.mcl.v1.common.search.SearchAlgorithms;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;

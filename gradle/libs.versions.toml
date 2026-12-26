@@ -1,8 +1,11 @@
 [versions]
+kotlin = "2.5.0"
+# https://modmuss50.github.io/mod-publish-plugin/
 publish = "2.2.0"
 
 # https://github.com/Bawnorton/MixinSquared/releases
-mixinsquared = "0.3.3"
+mixinsquared = "0.3.7"
 
 [plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 publish = { id = "me.modmuss50.mod-publish-plugin", version.ref = "publish" }

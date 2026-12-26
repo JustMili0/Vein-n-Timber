@@ -1,11 +1,7 @@
 package net.justmili.vnt.content.mechanics.logic;
 
-import net.justmili.vnt.config.BreakEffectType;
-import net.justmili.vnt.config.Config;
-import net.justmili.vnt.config.DropPlacements;
-import net.justmili.vnt.core.util.BlockBreaking;
-import net.justmili.vnt.core.util.BreakEffectsBatch;
-import net.justmili.vnt.core.util.TreeUtil;
+import net.justmili.vnt.config.*;
+import net.justmili.vnt.core.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,8 +22,8 @@ public class Timber {
         return Config.shiftToTimber == player.isShiftKeyDown();
     }
 
-    public static void chopDownTree(ServerLevel level, ServerPlayer player, BlockState state, BlockPos pos, boolean wasBroken) {
-        if (!wasBroken || !(canSeeTree(player, state) && requireShift(player))) return;
+    public static void chopDownTree(ServerLevel level, ServerPlayer player, BlockState oldState, BlockState newState, BlockPos pos, boolean wasDestroyed) {
+        if (!wasDestroyed || !(canSeeTree(player, oldState) && requireShift(player))) return;
 
         var logs = BlockBreaking.breadthFirstSearch(level, pos, TreeUtil::isLog, TRUNK_RADIUS, TRUNK_SIZE);
         if (!TreeUtil.isTree(level, pos, logs)) return;

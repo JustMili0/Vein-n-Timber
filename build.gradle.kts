@@ -1,12 +1,16 @@
+import net.justmili.dslprops.*
+
 plugins {
     // This plugin applies the correct loom variant based on the Minecraft version
     id("dev.kikugie.loom-back-compat")
+    id("dslprops-props")
     alias(libs.plugins.publish)
+    alias(libs.plugins.kotlin.jvm)
 }
 
 // DO NOT set group = ...!
-version = "${property("mod.version")}+mc${sc.current.version}-Fabric"
-base.archivesName = property("mod.archives_base_name") as String
+version = "$modVersion+mc$mcVersion-Fabric"
+base.archivesName = baseName
 
 val requiredJava: JavaVersion = when {
     sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
@@ -38,23 +42,34 @@ repositories {
 
     mavenCentral()
     maven("https://repo.spongepowered.org/repository/maven-public/")
-    maven("https://maven.enjarai.dev/mirrors") // MixinSquared mirror
+    maven("https://maven.bawnorton.com/releases")
+    maven("https://maven.enjarai.dev/mirrors")
     maven("https://maven.lumynitystudios.net/") // Lumynity Studios' mods
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:${sc.current.version}")
-    // Applies Mojang Mappings on obfuscated versions
-    loomx.applyMojangMappings()
+    minecraft("com.mojang:minecraft:$mcVersion")
+    loomx.applyMojangMappings() // Applies Mojang Mappings on obfuscated versions
 
     // Use `mod{dependency type}` even on 26.1+ - loom-back-compat converts them
     modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
 
-    // Fabric dependencies go here
+    // Mod dependencies go here
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
+    modImplementation("net.fabricmc:fabric-language-kotlin:${property("deps.kotlin")}") // Mostly only for utils and whatnot
 
     // Other
     modImplementation("com.terraformersmc:modmenu:${property("deps.mod_menu")}")
+
+    // Fabric Loader has MixinExtras built-in since 0.15.0 but not MixinSquared
+    val mixinSquared = "com.github.bawnorton.mixinsquared:mixinsquared-fabric:${libs.versions.mixinsquared.get()}"
+    if (obfuscated) {
+        // Annotation processor is only needed for refmap generation, which only exists on obfuscated versions
+        include(implementation(annotationProcessor(mixinSquared)!!)!!)
+    } else {
+        include(implementation(mixinSquared)!!)
+    }
+    testImplementation(kotlin("test"))
 }
 
 loom {
@@ -94,15 +109,16 @@ tasks {
         }
 
         val props = buildMap {
-            register("mod_id", sc.properties["mod.id"])
-            register("mod_name", sc.properties["mod.name"])
-            register("mod_version", sc.properties["mod.version"])
-            register("mod_description", sc.properties["mod.description"])
-            register("mod_authors", sc.properties["mod.authors"])
-            register("mod_license", sc.properties["mod.license"])
+            register("mod_id", modId)
+            register("mod_name", modName)
+            register("mod_version", modVersion)
+            register("mod_description", modDesc)
+            register("mod_authors", modAuthor)
+            register("mod_license", modLicense)
+            register("minecraft_version_constraint", sc.properties["mod.mc_compat"])
             register("fabric_loader_version", sc.properties["deps.fabric_loader"])
             register("fabric_api_version", sc.properties["deps.fabric_api"])
-            register("minecraft_version_constraint", sc.properties["mod.mc_compat"])
+            register("kotlin_version", sc.properties["deps.kotlin"])
         }
 
         filesMatching("fabric.mod.json") { expand(props) }
@@ -120,10 +136,10 @@ tasks {
         group = "build"
         description = "Builds mod jars and copies results to `build/libs/{mod version}/`"
 
-        inputs.property("version", project.property("mod.version"))
+        inputs.property("version", modVersion)
         // loomx.modJar returns the jar task for the applied loom variant
         from(loomx.modJar.flatMap { it.archiveFile })
-        into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
+        into(rootProject.layout.buildDirectory.file("libs/$modVersion"))
     }
 }
 
@@ -131,9 +147,7 @@ publishMods {
     file = loomx.modJar.flatMap { it.archiveFile }
     modLoaders.add("fabric")
 
-    // TODO: bring back once build-logic is ported from multiloader to fabric-only
-    //changelog = readChangelogFromBranch("origin/rep-info", ".Changelogs/${property("mod.version")}-Changelog.md")
-    changelog = rootProject.file(".Changelogs/${property("mod.version")}-Changelog.md").readText(Charsets.UTF_8)
+    changelog = readChangelogFromBranch("origin/fabric", ".Changelogs/$modVersion-Changelog.md")
 
     modrinth {
         accessToken = providers.gradleProperty("modrinth_token")
@@ -146,4 +160,17 @@ publishMods {
 
         requires("fabric-api")
     }
+
+    //    curseforge {
+    //        accessToken = providers.gradleProperty("curseforge_token")
+    //        projectId = "abcdefg"
+    //
+    //        minecraftVersions.addAll(compatibleVersions)
+    //        clientRequired = true
+    //        serverRequired = true
+    //        // STABLE, BETA, ALPHA
+    //        type = STABLE
+    //
+    //        requires("fabric-api")
+    //    }
 }

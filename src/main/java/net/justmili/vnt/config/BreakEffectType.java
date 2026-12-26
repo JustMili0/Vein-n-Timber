@@ -1,6 +1,6 @@
 package net.justmili.vnt.config;
 
-import net.justmili.vnt.core.util.Maths;
+import net.justmili.mcl.v1.common.util.Maths;
 
 // Enum prepared for later 1.1 update that will add a config
 public enum BreakEffectType {

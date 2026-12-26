@@ -30,7 +30,9 @@ public record BreakEffectsPacket(BreakEffectType effectType, int[] stateIds, lon
         int paletteSize = buf.readVarInt();
         if (paletteSize < 1 || paletteSize > count) throw new DecoderException("Invalid palette size " + paletteSize);
         var palette = new int[paletteSize];
-        for (int paletteIndex = 0; paletteIndex < paletteSize; paletteIndex++) palette[paletteIndex] = buf.readVarInt();
+        for (int paletteIndex = 0; paletteIndex < paletteSize; paletteIndex++) {
+            palette[paletteIndex] = buf.readVarInt();
+        }
 
         long first = buf.readLong();
         int firstX = BlockPos.getX(first);
@@ -44,6 +46,15 @@ public record BreakEffectsPacket(BreakEffectType effectType, int[] stateIds, lon
             stateIds[blockIndex] = palette[buf.readVarInt()];
         }
         return new BreakEffectsPacket(effectType, stateIds, positions);
+    }
+
+    // Folds negative numbers into small positive ones, so offsets towards either side only take a byte
+    private static int zigZag(int value) {
+        return (value << 1) ^ (value >> 31);
+    }
+
+    private static int unZigZag(int value) {
+        return (value >>> 1) ^ -(value & 1);
     }
 
     private void write(RegistryFriendlyByteBuf buf) {
@@ -66,7 +77,9 @@ public record BreakEffectsPacket(BreakEffectType effectType, int[] stateIds, lon
         }
 
         buf.writeVarInt(palette.size());
-        for (int paletteIndex = 0; paletteIndex < palette.size(); paletteIndex++) buf.writeVarInt(palette.getInt(paletteIndex));
+        for (int paletteIndex = 0; paletteIndex < palette.size(); paletteIndex++) {
+            buf.writeVarInt(palette.getInt(paletteIndex));
+        }
 
         long first = positions[0];
         int firstX = BlockPos.getX(first);
@@ -79,15 +92,6 @@ public record BreakEffectsPacket(BreakEffectType effectType, int[] stateIds, lon
             buf.writeVarInt(zigZag(BlockPos.getZ(positions[blockIndex]) - firstZ));
             buf.writeVarInt(blockPaletteIndexes[blockIndex]);
         }
-    }
-
-    // Folds negative numbers into small positive ones, so offsets towards either side only take a byte
-    private static int zigZag(int value) {
-        return (value << 1) ^ (value >> 31);
-    }
-
-    private static int unZigZag(int value) {
-        return (value >>> 1) ^ -(value & 1);
     }
 
     @Override
