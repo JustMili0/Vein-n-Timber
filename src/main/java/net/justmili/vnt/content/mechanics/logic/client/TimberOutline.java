@@ -15,8 +15,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.function.Predicate;
 
 public class TimberOutline {
-    private static Predicate<BlockState> logMatch = state -> false;
     private static final BlockGroupOutlineRenderer RENDERER = new BlockGroupOutlineRenderer(state -> logMatch.test(state), Timber.TRUNK_RADIUS, Timber.TRUNK_SIZE, true);
+    private static Predicate<BlockState> logMatch = state -> false;
     private static Block blockCache;
     private static BlockPos originCache;
     private static long tickBucketCache;

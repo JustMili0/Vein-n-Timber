@@ -1,6 +1,5 @@
 package net.justmili.vnt.config;
 
-import net.fabricmc.fabric.api.tag.convention.v1.ConventionalBlockTags;
 import net.justmili.mcl.v1.common.configlib.*;
 import net.justmili.mcl.v1.common.configlib.options.*;
 import net.justmili.vnt.VeinAndTimber;
@@ -11,6 +10,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 import java.awt.*;
+
+import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*/v1/*?} else {*//*v2*//*?}*/.ConventionalBlockTags;
 
 // To be finalized and fully implemented in 1.1 with Millie's Core Libraries
 public class Config {
@@ -28,8 +29,8 @@ public class Config {
     public static HolderSetConfigOption<Item> timberTools;
     public static HolderSetConfigOption<Block> veinminerBlocks;
     public static HolderSetConfigOption<Block> timberTrunkBlocks;
-    public static HolderSetConfigOption<Block> timberLeafBlocks;
-    public static HolderSetConfigOption<Block> timberNetherLeafBlocks;
+    public static HolderSetConfigOption<Block> timberRegularLeafBlocks;
+    public static HolderSetConfigOption<Block> timberSpecialLeafBlocks;
     public static ConfigOption<DropPlacements> veinDropSpot;
     public static ConfigOption<DropPlacements> trunkDropSpot;
     public static ConfigOption<DropPlacements> leavesDropSpot;
@@ -69,13 +70,11 @@ public class Config {
                 veinBreakVolume = effects.addFloatOption("veinBreakVolume")
                     .setDefault(1f)
                     .addComment("Percentage share of broken ore blocks that play a break sound")
-                    .addComment("Spread evenly across the vein. 0 is silent, 1 is every block")
                     .buildOption();
 
                 trunkBreakVolume = effects.addFloatOption("trunkBreakVolume")
                     .setDefault(0.75f)
                     .addComment("Percentage share of broken logs that play a break sound")
-                    .addComment("Spread evenly across the trunk. 0 is silent, 1 is every block")
                     .buildOption();
 
                 leavesBreakVolume = effects.addFloatOption("leavesBreakVolume")
@@ -85,17 +84,17 @@ public class Config {
 
                 doVeinBreakParticles = effects.addBoolOption("doVeinParticles")
                     .setDefault(true)
-                    .addComment("Should particles appear for broken ore veins?")
+                    .addComment("Whether particles should appear for broken ore veins")
                     .buildOption();
 
                 doTrunkBreakParticles = effects.addBoolOption("doTrunkParticles")
                     .setDefault(false)
-                    .addComment("Should particles appear for broken tree trunks?")
+                    .addComment("Whether particles should appear for broken tree trunks")
                     .buildOption();
 
                 doLeafBreakParticles = effects.addBoolOption("doLeafParticles")
                     .setDefault(true)
-                    .addComment("Should particles appear for broken leaves?")
+                    .addComment("Whether particles should appear for broken leaves")
                     .buildOption();
             });
 
@@ -107,31 +106,31 @@ public class Config {
 
             enableVeinminer = root.addBoolOption("enableVeinminer")
                 .setDefault(true)
-                .addComment("Should Veinminer be enabled?")
+                .addComment("Enables veinmining")
                 .buildOption();
 
             enableTimber = root.addBoolOption("enableTimber")
                 .setDefault(true)
-                .addComment("Should Timber (tree chop) be enabled?")
+                .addComment("Enables Timber (Tree chop)")
                 .buildOption();
 
             // TODO: add the feature for this key
             //enableTimberReplant = root.addBoolOption("enableTimberReplant")
             //    .setDefault(false)
-            //    .addComment("Should auto-replanting for Timber be enabled?")
+            //    .addComment("Enables auto-replanting for Timber")
             //    .buildOption();
 
             root.addCategory("veinminer", veinminer -> {
 
                 shiftToVeinmine = veinminer.addBoolOption("requireShift")
                     .setDefault(true)
-                    .addComment("Should pressing shift be required to use Veinminer?")
+                    .addComment("Whether pressing shift is required to veinmine")
                     .buildOption();
 
                 veinminerTools = veinminer.addHolderSetOption("allowedTools", BuiltInRegistries.ITEM)
                     .addDefault(ItemTags.PICKAXES)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
-                    .addComment("Tools that can be used to veinmine")
+                    .addComment("Tools usable for veinmining")
                     .buildOption();
 
                 veinminerBlocks = veinminer.addHolderSetOption("allowedBlocks", BuiltInRegistries.BLOCK)
@@ -145,7 +144,7 @@ public class Config {
 
                 veinDropSpot = veinminer.addEnumOption("dropsPlacement", DropPlacements.class)
                     .setDefault(DropPlacements.ORIGIN_POS)
-                    .addComment("Where should all the block drops be placed?")
+                    .addComment("Where the block drops are all placed")
                     .buildOption();
 
                 maxVeinSize = veinminer.addIntOption("maxVeinSize")
@@ -159,7 +158,7 @@ public class Config {
 
                 shiftToTimber = timber.addBoolOption("requireShift")
                     .setDefault(false)
-                    .addComment("Should pressing shift be required to use Timber?")
+                    .addComment("Whether pressing shift is required to timber")
                     .buildOption();
 
                 timberTools = timber.addHolderSetOption("allowedTools", BuiltInRegistries.ITEM)
@@ -171,24 +170,24 @@ public class Config {
                 timberTrunkBlocks = timber.addHolderSetOption("allowedTrunkBlocks", BuiltInRegistries.BLOCK)
                     .addDefault(BlockTags.LOGS)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
-                    .addComment("Blocks that can be ") // TODO: Finish comment
+                    .addComment("Blocks that can be chopped down as tree trunks")
                     .buildOption();
 
-                timberLeafBlocks = timber.addHolderSetOption("allowedLeafBlocks", BuiltInRegistries.BLOCK)
+                timberRegularLeafBlocks = timber.addHolderSetOption("allowedLeafBlocks", BuiltInRegistries.BLOCK)
                     .addDefault(BlockTags.LEAVES)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
-                    .addComment("Blocks that can be ") // TODO: Finish comment
+                    .addComment("Blocks that can be broken as leaves of regular trees")
                     .buildOption();
 
-                timberNetherLeafBlocks = timber.addHolderSetOption("allowedNetherLeafBlocks", BuiltInRegistries.BLOCK)
+                timberSpecialLeafBlocks = timber.addHolderSetOption("allowedSpecialLeafBlocks", BuiltInRegistries.BLOCK)
                     .addDefault(BlockTags.WART_BLOCKS)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
-                    .addComment("Blocks that can be ") // TODO: Finish comment
+                    .addComment("Blocks that can be broken as leaves of Nether trees")
                     .buildOption();
 
                 trunkDropSpot = timber.addEnumOption("dropsPlacement", DropPlacements.class)
                     .setDefault(DropPlacements.ORIGIN_XZ)
-                    .addComment("Where should all the block drops be placed?")
+                    .addComment("Where the trunk blocks' drops are all placed")
                     .buildOption();
 
                 maxTrunkSize = timber.addIntOption("maxTrunkSize")
@@ -197,9 +196,10 @@ public class Config {
                     .addComment("Maximum tree trunk size")
                     .buildOption();
 
-                doNetherTreeTimber = timber.addBoolOption("doNetherTreeTimber")
+                doNetherTreeTimber = timber.addBoolOption("doSpecialTreeTimber")
                     .setDefault(false)
-                    .addComment("Should Timber also affect Nether trees?")
+                    .addComment("Whether Timber also affects Nether trees")
+                    .addComment("E.g. Big Crimson and Warped fungi")
                     .buildOption();
             });
 
@@ -207,28 +207,28 @@ public class Config {
 
                 leavesDropSpot = leaves.addEnumOption("dropsPlacement", DropPlacements.class)
                     .setDefault(DropPlacements.WHERE_BROKEN)
-                    .addComment("")
+                    .addComment("Where the leaf drops are all placed")
                     .buildOption();
 
                 maxLeavesSize = leaves.addIntOption("maxLeavesSize")
                     .setDefault(256)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
-                    .addComment("")
+                    .addComment("Maximum tree leaves size")
                     .buildOption();
 
                 doLeafBreaking = leaves.addBoolOption("doLeafBreaking")
                     .setDefault(true)
-                    .addComment("")
+                    .addComment("Whether leaves are broken along with the trunk")
                     .buildOption();
 
                 doLeavesDamageTool = leaves.addBoolOption("doLeavesDamageTool")
                     .setDefault(false)
-                    .addComment("")
+                    .addComment("Whether breaking leaves damages the tool")
                     .buildOption();
 
                 doLeafDrops = leaves.addBoolOption("doLeafDrops")
                     .setDefault(true)
-                    .addComment("")
+                    .addComment("Whether broken leaves drop their items")
                     .buildOption();
             });
         }).build();

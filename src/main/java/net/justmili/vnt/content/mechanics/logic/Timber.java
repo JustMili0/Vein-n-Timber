@@ -38,7 +38,9 @@ public class Timber {
         if (!Config.doLeafDrops.get()
             && (leavesDropPlace == DropPlacements.PLAYER_POS
             || leavesDropPlace == DropPlacements.PLAYER_INV)
-        ) leavesDropPlace = DropPlacements.WHERE_BROKEN;
+        ) {
+            leavesDropPlace = DropPlacements.WHERE_BROKEN;
+        }
 
         // Chop tree and play effects
         var trunkEffects = new BreakEffectsBatch(BreakEffectType.TRUNK, logs.size());

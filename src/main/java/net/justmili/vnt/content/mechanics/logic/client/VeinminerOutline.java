@@ -14,8 +14,8 @@ import java.util.function.Predicate;
 import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*/v1/*?} else {*//*v2*//*?}*/.ConventionalBlockTags;
 
 public class VeinminerOutline {
-    private static Predicate<BlockState> oreMatch = state -> false;
     private static final BlockGroupOutlineRenderer RENDERER = new BlockGroupOutlineRenderer(state -> oreMatch.test(state), Veinminer.RADIUS, Veinminer.SIZE, true);
+    private static Predicate<BlockState> oreMatch = state -> false;
     private static Block blockCache;
 
     // Get the outline renderer for the whole ore vein when the player looks at an ore with a pickaxe in hand, otherwise null
