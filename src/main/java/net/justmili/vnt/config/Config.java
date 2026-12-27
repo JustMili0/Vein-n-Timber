@@ -1,64 +1,87 @@
 package net.justmili.vnt.config;
 
+import net.justmili.mcl.v1.common.configlib.*;
+import net.justmili.mcl.v1.common.configlib.options.ConfigOption;
+import net.justmili.mcl.v1.common.configlib.options.HolderSetConfigOption;
+import net.justmili.vnt.VeinAndTimber;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+
+import java.awt.*;
+
 // To be finalized and fully implemented in 1.1 with Millie's Core Libraries
 public class Config {
-    /* To additionally add in 1.1:
-    - List of blocks/tags that can be veinmined
-    - List of blocks/tags that can be chopped down
-    - List of blocks/tags considered as leaves
-    - List of veinmine tools (item/tag)
-    - List of timber tools (item/tag)
-    */
-    public static boolean shiftToVeinmine;
-    public static boolean shiftToTimber;
-    public static int maxVeinSize;
-    public static int maxTrunkSize;
-    public static int maxLeavesSize;
-    public static boolean breakTreeLeaves;
-    public static boolean leavesDamageTool;
-    public static DropPlacements veinDropPlace;
-    public static DropPlacements trunkDropPlace;
-    public static DropPlacements leavesDropPlace;
-    public static boolean includeLeavesDrops;
-    public static boolean replantTrees;
+    public static final MConfigBuilder CLIENT = getBuilder(ConfigTypes.CLIENT);
+    public static final MConfigBuilder COMMON_CLIENT = getBuilder(ConfigTypes.CLIENT_PRIORITY_COMMON);
+    public static final MConfigBuilder COMMON_SERVER = getBuilder(ConfigTypes.SERVER_PRIORITY_COMMON);
 
-    public static boolean veinBreakParticles;
-    public static boolean trunkBreakParticles;
-    public static boolean leavesBreakParticles;
-    public static float veinBreakSoundPercentage;
-    public static float trunkBreakSoundsPercentage;
-    public static float leavesBreakSoundPercentage;
+    // Client
+    public static ConfigOption<Color> outlineColor;
 
-    public static FloatColor activeOutlineColor;
+    // Client priority common
+    public static ConfigOption<Float> veinBreakVolume;
+    public static ConfigOption<Float> trunkBreakVolume;
+    public static ConfigOption<Float> leavesBreakVolume;
+    public static ConfigOption<Boolean> doVeinBreakParticles;
+    public static ConfigOption<Boolean> doTrunkBreakParticles;
+    public static ConfigOption<Boolean> doLeafBreakParticles;
+
+    // Server priority common
+    public static HolderSetConfigOption<Item> veinminerTools;
+    public static HolderSetConfigOption<Item> timberTools;
+    public static HolderSetConfigOption<Block> veinminerBreakable;
+    public static HolderSetConfigOption<Block> timberBreakable;
+    public static ConfigOption<DropPlacements> veinDropSpot;
+    public static ConfigOption<DropPlacements> trunkDropSpot;
+    public static ConfigOption<DropPlacements> leavesDropSpot;
+    public static ConfigOption<Integer> maxVeinSize;
+    public static ConfigOption<Integer> maxTrunkSize;
+    public static ConfigOption<Integer> maxLeavesSize;
+    public static ConfigOption<Boolean> enableVeinminer;
+    public static ConfigOption<Boolean> enableTimber;
+    public static ConfigOption<Boolean> enableTimberReplant;
+    public static ConfigOption<Boolean> shiftToVeinmine;
+    public static ConfigOption<Boolean> shiftToTimber;
+    public static ConfigOption<Boolean> doNetherTreeTimber;
+    public static ConfigOption<Boolean> doLeafBreaking;
+    public static ConfigOption<Boolean> doToolDamageForLeaves;
+    public static ConfigOption<Boolean> doLeafDrops;
+
+    private static MConfigBuilder getBuilder(ConfigTypes type) {
+        return new MConfigBuilder(VeinAndTimber.ID, null, type, FileTypes.JSON5, true);
+    }
+
 
     public static void initClient() {
-        activeOutlineColor = new FloatColor(0.6f, 1f);
+        CLIENT.create(root -> {
+
+            outlineColor = root.addArgbColorOption("blockOutlineColor")
+                .setDefault(0.6f, 1f, 1f, 1f)
+                .buildOption();
+        }).build();
     }
 
-    public static void initCommonClient() { // Common with Client Priority
-        // Somewhat shared by server and client
-        // If client doesn't have the mod installed, mod uses server defaults to play sounds
-        // Otherwise, it plays from client's config
-        veinBreakParticles = true;
-        trunkBreakParticles = false;
-        leavesBreakParticles = true;
-        veinBreakSoundPercentage = 1f;
-        trunkBreakSoundsPercentage = 0.8f;
-        leavesBreakSoundPercentage = 0.02f;
+    public static void initCommonClient() {
+        COMMON_CLIENT.create(root -> {
+
+        }).build();
     }
 
-    public static void initCommon() {
-        shiftToVeinmine = true;
-        shiftToTimber = false;
-        maxVeinSize = 64;
-        maxTrunkSize = 256;
-        maxLeavesSize = 256;
-        breakTreeLeaves = true;
-        leavesDamageTool = false;
-        veinDropPlace = DropPlacements.ORIGIN_POS;
-        trunkDropPlace = DropPlacements.ORIGIN_XZ;
-        leavesDropPlace = DropPlacements.WHERE_BROKEN;
-        includeLeavesDrops = false;
-        replantTrees = true;
+    public static void initCommonServer() {
+        COMMON_SERVER.create(root -> {
+
+            enableVeinminer = root.addBoolOption("enableVeinminer")
+                .setDefault(true)
+                .buildOption();
+
+            enableTimber = root.addBoolOption("enableTimber")
+                .setDefault(true)
+                .buildOption();
+
+            // TODO: add the feature for this key
+            //enableTimberReplant = root.addBoolOption("enableTimberReplant")
+            //    .setDefault(false)
+            //    .buildOption();
+        }).build();
     }
 }

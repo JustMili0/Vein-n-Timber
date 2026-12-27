@@ -18,9 +18,9 @@ public enum BreakEffectType {
 
     public float soundPercentage() {
         return switch (this) {
-            case VEIN -> Config.veinBreakSoundPercentage;
-            case TRUNK -> Config.trunkBreakSoundsPercentage;
-            case LEAVES -> Config.leavesBreakSoundPercentage;
+            case VEIN -> Config.veinBreakVolume;
+            case TRUNK -> Config.trunkBreakVolume;
+            case LEAVES -> Config.leavesBreakVolume;
         };
     }
 

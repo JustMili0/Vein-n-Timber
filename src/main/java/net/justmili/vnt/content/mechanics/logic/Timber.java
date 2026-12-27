@@ -11,16 +11,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class Timber {
-    public static int TRUNK_SIZE = Config.maxTrunkSize;
+    public static int TRUNK_SIZE = Config.maxTrunkSize.get();
     public static int TRUNK_RADIUS = TRUNK_SIZE / 4;
-    public static int LEAVES_SIZE = Config.maxLeavesSize;
+    public static int LEAVES_SIZE = Config.maxLeavesSize.get();
 
     public static boolean canSeeTree(Player player, BlockState state) {
         return !player.isCreative() && TreeUtil.isLog(state) && player.getMainHandItem().is(ItemTags.AXES);
     }
 
     public static boolean requireShift(Player player) {
-        return Config.shiftToTimber == player.isShiftKeyDown();
+        return Config.shiftToTimber.get() == player.isShiftKeyDown();
     }
 
     public static void chopDownTree(ServerLevel level, ServerPlayer player, BlockState oldState, BlockState newState, BlockPos pos, boolean wasDestroyed) {
@@ -32,10 +32,10 @@ public class Timber {
         var leaves = TreeUtil.getConnectedLeaves(level, pos, logs, LEAVES_SIZE, nether);
 
         var tool = player.getMainHandItem();
-        boolean leavesDamageTool = Config.leavesDamageTool;
-        var trunkDropPlace = Config.trunkDropPlace;
-        var leavesDropPlace = Config.leavesDropPlace;
-        if (!Config.includeLeavesDrops
+        boolean leavesDamageTool = Config.doToolDamageForLeaves.get();
+        var trunkDropPlace = Config.trunkDropSpot.get();
+        var leavesDropPlace = Config.leavesDropSpot.get();
+        if (!Config.doLeafDrops.get()
             && (leavesDropPlace == DropPlacements.PLAYER_POS
             || leavesDropPlace == DropPlacements.PLAYER_INV)
         ) leavesDropPlace = DropPlacements.WHERE_BROKEN;
@@ -48,7 +48,7 @@ public class Timber {
             BlockBreaking.destroy(level, player, tool, level.getBlockState(log), pos, log, trunkDropPlace, trunkEffects, true);
         }
         BlockBreaking.playEffects(level, trunkEffects);
-        if (Config.breakTreeLeaves) {
+        if (Config.doLeafBreaking.get()) {
             var leavesEffects = new BreakEffectsBatch(BreakEffectType.LEAVES, leaves.size());
             for (var leaf : leaves) {
                 if (!level.mayInteract(player, leaf)) continue;
