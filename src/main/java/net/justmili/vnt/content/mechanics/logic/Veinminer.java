@@ -2,7 +2,6 @@ package net.justmili.vnt.content.mechanics.logic;
 
 import net.justmili.mcl.v1.common.resources.util.TagUtil;
 import net.justmili.mcl.v1.common.search.SearchAlgorithms;
-import net.justmili.vnt.config.BreakEffectType;
 import net.justmili.vnt.config.Config;
 import net.justmili.vnt.core.util.BlockBreaking;
 import net.justmili.vnt.core.util.BreakEffectsBatch;

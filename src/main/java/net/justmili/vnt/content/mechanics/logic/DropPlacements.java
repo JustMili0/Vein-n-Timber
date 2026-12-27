@@ -1,18 +1,15 @@
-package net.justmili.vnt.config;
+package net.justmili.vnt.content.mechanics.logic;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 
 // Enum prepared for later 1.1 update that will add a config
 public enum DropPlacements {
-    WHERE_BROKEN("default"),
-    ORIGIN_POS("origin"),
-    ORIGIN_XZ("origin_xz"),
-    PLAYER_POS("player"),
-    PLAYER_INV("inventory");
-
-    DropPlacements(String entry) {
-    }
+    WHERE_BROKEN,
+    ORIGIN_POS,
+    ORIGIN_XZ,
+    PLAYER_POS,
+    PLAYER_INV;
 
     // Return position where block drop should be
     public BlockPos posByPlace(BlockPos broken, BlockPos origin, Player player) {

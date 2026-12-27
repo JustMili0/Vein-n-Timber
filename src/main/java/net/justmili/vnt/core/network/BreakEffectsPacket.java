@@ -6,7 +6,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.justmili.mcl.v1.common.network.ModdedPayload;
 import net.justmili.mcl.v1.common.network.util.NetUtil;
 import net.justmili.vnt.VeinAndTimber;
-import net.justmili.vnt.config.BreakEffectType;
+import net.justmili.vnt.content.mechanics.logic.BreakEffectType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;

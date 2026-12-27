@@ -1,6 +1,7 @@
-package net.justmili.vnt.config;
+package net.justmili.vnt.content.mechanics.logic;
 
 import net.justmili.mcl.v1.common.util.Maths;
+import net.justmili.vnt.config.Config;
 
 public enum BreakEffectType {
     VEIN,

@@ -2,7 +2,7 @@ package net.justmili.vnt.core.util;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
-import net.justmili.vnt.config.BreakEffectType;
+import net.justmili.vnt.content.mechanics.logic.BreakEffectType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;

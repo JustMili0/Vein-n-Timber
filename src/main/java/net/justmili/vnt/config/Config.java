@@ -3,13 +3,12 @@ package net.justmili.vnt.config;
 import net.justmili.mcl.v1.common.configlib.*;
 import net.justmili.mcl.v1.common.configlib.options.*;
 import net.justmili.vnt.VeinAndTimber;
+import net.justmili.vnt.content.mechanics.logic.DropPlacements;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-
-import java.awt.*;
 
 import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*/v1/*?} else {*//*v2*//*?}*/.ConventionalBlockTags;
 
