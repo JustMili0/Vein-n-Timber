@@ -12,7 +12,6 @@ import net.justmili.mcl.v1.client.util.GameUtil
 import net.justmili.mcl.v1.common.configlib.MConfigLogger
 import net.justmili.mcl.v1.common.configlib.codecs.ConfigCodec
 import net.justmili.mcl.v1.common.configlib.items.CategoryItem
-import net.justmili.mcl.v1.common.events.MConfigEvents
 import net.justmili.mcl.v1.common.network.util.NetUtil
 import net.minecraft.server.MinecraftServer
 import java.util.concurrent.CopyOnWriteArrayList
@@ -21,7 +20,6 @@ import java.util.concurrent.CopyOnWriteArrayList
 /*import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket
  *///?} else {
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket
-
 //?}
 
 class MConfigSync(val id: String, private val root: CategoryItem, private val lock: Any) {
@@ -53,7 +51,6 @@ class MConfigSync(val id: String, private val root: CategoryItem, private val lo
         val packet = packetOf(json) ?: return
 
         NetUtil.sendToAll(server, packet)
-        MConfigEvents.SYNC_ALL_CLIENTBOUND.invoker().onSync(this, server)
     }
 
     private fun encode(): String? {
@@ -80,7 +77,7 @@ class MConfigSync(val id: String, private val root: CategoryItem, private val lo
                 val player = handler.player
                 for (sync in SYNCS) {
                     val packet = sync.toJson()?.let { sync.packetOf(it) } ?: continue
-                    if (NetUtil.trySend(player, packet)) MConfigEvents.SYNC_CLIENTBOUND.invoker().onSync(sync, player)
+                    NetUtil.trySend(player, packet)
                 }
             }
         }

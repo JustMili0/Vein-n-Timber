@@ -4,19 +4,31 @@ import net.justmili.mcl.v1.common.search.SearchAlgorithms;
 import net.justmili.vnt.config.*;
 import net.justmili.vnt.core.util.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class Timber {
     public static int TRUNK_SIZE = Config.maxTrunkSize.get();
     public static int TRUNK_RADIUS = TRUNK_SIZE / 4;
     public static int LEAVES_SIZE = Config.maxLeavesSize.get();
+    private static HolderSet<Item> tools = HolderSet.direct();
+
+    // Run after config and tags reload
+    public static void refresh() {
+        TRUNK_SIZE = Config.maxTrunkSize.get();
+        TRUNK_RADIUS = TRUNK_SIZE / 4;
+        LEAVES_SIZE = Config.maxLeavesSize.get();
+        tools = Config.timberTools.getHolderSet();
+        TreeUtil.refresh();
+    }
 
     public static boolean canSeeTree(Player player, BlockState state) {
-        return !player.isCreative() && TreeUtil.isLog(state) && player.getMainHandItem().is(ItemTags.AXES);
+        return Config.enableTimber.get() && !player.isCreative() && TreeUtil.isLog(state) && (Config.doNetherTreeTimber.get() || !TreeUtil.isNetherLog(state)) && tools.contains(BuiltInRegistries.ITEM.wrapAsHolder(player.getMainHandItem().getItem()));
     }
 
     public static boolean requireShift(Player player) {

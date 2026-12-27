@@ -15,12 +15,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.function.Predicate;
 
 public class TimberOutline {
-    private static final BlockGroupOutlineRenderer RENDERER = new BlockGroupOutlineRenderer(state -> logMatch.test(state), Timber.TRUNK_RADIUS, Timber.TRUNK_SIZE, true);
     private static Predicate<BlockState> logMatch = state -> false;
+    private static final BlockGroupOutlineRenderer RENDERER = new BlockGroupOutlineRenderer(state -> logMatch.test(state), Timber.TRUNK_RADIUS, Timber.TRUNK_SIZE, true);
     private static Block blockCache;
     private static BlockPos originCache;
     private static long tickBucketCache;
     private static boolean treeCache;
+
+    // Run after config reload
+    public static void refresh() {
+        RENDERER.setBounds(Timber.TRUNK_RADIUS, Timber.TRUNK_SIZE);
+    }
 
     // Get the outline renderer for the whole tree trunk when the player looks at a log with an axe in hand, otherwise null
     public static BlockGroupOutlineRenderer getRenderer(BlockPos pos) {
@@ -38,7 +43,7 @@ public class TimberOutline {
         if (!isTree(level, pos, state)) return null;
 
         var color = Config.outlineColor.get();
-        return RENDERER.setColor(color.getAlpha(), color.getRed(), color.getGreen(), color.getAlpha());
+        return RENDERER.setColor(color.getAlpha(), color.getRed(), color.getGreen(), color.getBlue());
     }
 
     private static boolean isTree(Level level, BlockPos origin, BlockState state) {

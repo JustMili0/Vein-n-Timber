@@ -4,7 +4,6 @@ import net.justmili.mcl.v1.common.configlib.converter.OldConfigLoader
 import net.justmili.mcl.v1.common.configlib.items.CategoryItem
 import net.justmili.mcl.v1.common.configlib.serializers.*
 import net.justmili.mcl.v1.common.configlib.sync.MConfigSync
-import net.justmili.mcl.v1.common.events.MConfigEvents
 import net.justmili.mcl.v1.common.util.Platform
 import net.minecraft.server.MinecraftServer
 import java.nio.file.Path
@@ -38,13 +37,11 @@ class MConfigLoader(val modId: String, val customFileName: String?, val configTy
 
     internal fun tryWrite(): Boolean {
         val write = synchronized(path) { serializer.write(path, root) }
-        MConfigEvents.WRITE.invoker().onWrite(this, write)
         return write
     }
 
     internal fun tryRead(): Boolean {
         val read = synchronized(path) { serializer.read(path, root) }
-        MConfigEvents.READ.invoker().onRead(this, read)
         return read
     }
 
@@ -53,7 +50,6 @@ class MConfigLoader(val modId: String, val customFileName: String?, val configTy
             tryWrite()
             false
         }
-        MConfigEvents.RELOAD.invoker().onReload(this, read)
 
         // Send updated values to players
         if (read) sync?.sendToAll(server)
@@ -69,7 +65,6 @@ class MConfigLoader(val modId: String, val customFileName: String?, val configTy
             if (tryWrite()) convertLoader?.deleteConverted()
         }
         convertLoader = null
-        MConfigEvents.LOAD.invoker().onLoad(this)
     }
 
     private fun getSerializer(fileType: FileTypes): ConfigIO {

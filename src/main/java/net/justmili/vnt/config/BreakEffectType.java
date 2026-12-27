@@ -2,7 +2,6 @@ package net.justmili.vnt.config;
 
 import net.justmili.mcl.v1.common.util.Maths;
 
-// Enum prepared for later 1.1 update that will add a config
 public enum BreakEffectType {
     VEIN,
     TRUNK,
@@ -10,17 +9,17 @@ public enum BreakEffectType {
 
     public boolean particles() {
         return switch (this) {
-            case VEIN -> Config.veinBreakParticles;
-            case TRUNK -> Config.trunkBreakParticles;
-            case LEAVES -> Config.leavesBreakParticles;
+            case VEIN -> Config.doVeinBreakParticles.get();
+            case TRUNK -> Config.doTrunkBreakParticles.get();
+            case LEAVES -> Config.doLeafBreakParticles.get();
         };
     }
 
     public float soundPercentage() {
         return switch (this) {
-            case VEIN -> Config.veinBreakVolume;
-            case TRUNK -> Config.trunkBreakVolume;
-            case LEAVES -> Config.leavesBreakVolume;
+            case VEIN -> Config.veinBreakVolume.get();
+            case TRUNK -> Config.trunkBreakVolume.get();
+            case LEAVES -> Config.leavesBreakVolume.get();
         };
     }
 

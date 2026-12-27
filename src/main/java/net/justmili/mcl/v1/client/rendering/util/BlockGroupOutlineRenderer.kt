@@ -28,7 +28,7 @@ import net.minecraft./*? if >= 1.21.11 {*//*util.ARGB*//*?} else {*/world.phys.V
  */
 @Suppress("unused")
 @Environment(EnvType.CLIENT)
-class BlockGroupOutlineRenderer(private val stateTest: Predicate<BlockState>, private var a: Float, private var r: Float, private var g: Float, private var b: Float, private val maxRadius: Int, private val maxSize: Int, private val shouldRenderOriginal: Boolean) {
+class BlockGroupOutlineRenderer(private var stateTest: Predicate<BlockState>, private var a: Float, private var r: Float, private var g: Float, private var b: Float, private var maxRadius: Int, private var maxSize: Int, private var shouldRenderOriginal: Boolean) {
     private var originCache: BlockPos? = null
     private var tickBucketCache = 0L
     private var shapeCache: VoxelShape? = null
@@ -104,11 +104,29 @@ class BlockGroupOutlineRenderer(private val stateTest: Predicate<BlockState>, pr
         *///?}
     }
 
+    fun setStateTest(stateTest: Predicate<BlockState>): BlockGroupOutlineRenderer {
+        this.stateTest = stateTest
+        originCache = null
+        return this
+    }
+
     fun setColor(a: Float, r: Float, g: Float, b: Float): BlockGroupOutlineRenderer {
         this.a = a
         this.r = r
         this.g = g
         this.b = b
+        return this
+    }
+
+    fun setBounds(maxRadius: Int, maxSize: Int): BlockGroupOutlineRenderer {
+        this.maxRadius = maxRadius
+        this.maxSize = maxSize
+        originCache = null
+        return this
+    }
+
+    fun shouldRenderOriginalOutline(shouldRenderOriginal: Boolean): BlockGroupOutlineRenderer {
+        this.shouldRenderOriginal = shouldRenderOriginal
         return this
     }
 }

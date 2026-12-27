@@ -1,6 +1,5 @@
 package net.justmili.mcl.v1.common.configlib
 
-import net.justmili.mcl.config.Config
 import net.justmili.mcl.v1.common.configlib.options.ConfigOption
 import net.justmili.mcl.v1.common.util.Platform
 import org.slf4j.Logger
@@ -9,7 +8,7 @@ import java.nio.file.Path
 
 internal object MConfigLogger {
     var LOGGER: Logger = LoggerFactory.getLogger(MConfigLoader::class.java)
-    val IS_DEBUG: Boolean get() = Platform.IS_DEV_ENV || Config.enableDebug?.get() == true
+    val IS_DEBUG: Boolean get() = Platform.IS_DEV_ENV
 
     fun readFail(path: Path, reason: String? = "invalid") = LOGGER.error("Could not read from file '{}': {}", getName(path), reason)
     fun deleteFail(path: Path, reason: String? = "invalid") = dev("Could not delete file '{}': {}", getName(path), reason)

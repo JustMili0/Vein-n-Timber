@@ -5,20 +5,23 @@ import net.fabricmc.api.Environment
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.justmili.mcl.v1.common.network.ModdedPayload
+import net.justmili.mcl.v1.common.world.util.TickUtil
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
-import java.util.function.Consumer
+import java.util.function.*
 import java.util.function.Function
+import kotlin.Boolean
+import kotlin.Suppress
 
 //? if >= 1.20.5 {
 /*import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
-*/ //?} else {
+*///?} else {
 import io.netty.buffer.Unpooled
-
 //?}
 
 /**
@@ -52,6 +55,18 @@ object NetUtil {
         return true
     }
 
+    /**
+     * Sends a packet to everyone on the server.
+     */
+    @JvmStatic
+    fun sendToAll(server: MinecraftServer, payload: ModdedPayload) {
+        TickUtil.runNextServerTick(server) {
+            for (player in server.playerList.players) {
+                trySend(player, payload)
+            }
+        }
+    }
+
     //? if < 1.20.5 {
     internal fun buffer(payload: ModdedPayload): FriendlyByteBuf {
         val buf = FriendlyByteBuf(Unpooled.buffer())
@@ -64,7 +79,7 @@ object NetUtil {
         //? if >= 1.20.5 {
         /*@JvmField val type = CustomPacketPayload.Type<T>(id)
         private val codec: StreamCodec<RegistryFriendlyByteBuf, T> = CustomPacketPayload.codec({ payload, buf -> payload.write(buf) }, { buf -> reader.apply(buf) })
-        */ //?}
+        *///?}
 
         internal fun read(buf: FriendlyByteBuf): T = reader.apply(buf)
 
@@ -88,7 +103,7 @@ object NetUtil {
         fun <T : ModdedPayload> initClientboundPlayReceiver(channel: Channel<T>, handler: Consumer<T>) {
             //? if >= 1.20.5 {
             /*ClientPlayNetworking.registerGlobalReceiver(channel.type) { payload, _ -> handler.accept(payload) }
-            */ //?} else {
+            *///?} else {
             ClientPlayNetworking.registerGlobalReceiver(channel.id) { client, _, buf, _ ->
                 val payload = channel.read(buf)
                 client.execute { handler.accept(payload) }
