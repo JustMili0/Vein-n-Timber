@@ -32,7 +32,7 @@ public class VeinminerOutline {
             oreMatch = TagUtil.hasSimilarBlockTags(state, ConventionalBlockTags.ORES);
         }
 
-        var color = Config.activeOutlineColor;
-        return RENDERER.setColor(color.a(), color.r(), color.g(), color.b());
+        var color = Config.outlineColor.get();
+        return RENDERER.setColor(color.getAlpha(), color.getRed(), color.getGreen(), color.getAlpha());
     }
 }

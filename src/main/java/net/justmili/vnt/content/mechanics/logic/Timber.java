@@ -32,7 +32,7 @@ public class Timber {
         var leaves = TreeUtil.getConnectedLeaves(level, pos, logs, LEAVES_SIZE, nether);
 
         var tool = player.getMainHandItem();
-        boolean leavesDamageTool = Config.doToolDamageForLeaves.get();
+        boolean leavesDamageTool = Config.doLeavesDamageTool.get();
         var trunkDropPlace = Config.trunkDropSpot.get();
         var leavesDropPlace = Config.leavesDropSpot.get();
         if (!Config.doLeafDrops.get()

@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*/v1/*?} else {*//*v2*//*?}*/.ConventionalBlockTags;
 
 public class Veinminer {
-    public static final int SIZE = Config.maxVeinSize;
+    public static final int SIZE = Config.maxVeinSize.get();
     public static final int RADIUS = (int) (SIZE * 1.5f);
 
     public static boolean canSeeVein(Player player, BlockState state) {
@@ -23,7 +23,7 @@ public class Veinminer {
     }
 
     public static boolean requireShift(Player player) {
-        return Config.shiftToVeinmine == player.isShiftKeyDown();
+        return Config.shiftToVeinmine.get() == player.isShiftKeyDown();
     }
 
     public static void mineOreVein(ServerLevel level, ServerPlayer player, BlockState oldState, BlockState newState, BlockPos pos, boolean wasDestroyed) {
@@ -36,7 +36,7 @@ public class Veinminer {
         for (var ore : ores) {
             if (!level.mayInteract(player, ore)) continue;
             if (!BlockBreaking.canAfford(tool)) break; // Stop if tool durability is <= 1
-            BlockBreaking.destroy(level, player, tool, level.getBlockState(ore), pos, ore, Config.veinDropPlace, effects, true);
+            BlockBreaking.destroy(level, player, tool, level.getBlockState(ore), pos, ore, Config.veinDropSpot.get(), effects, true);
         }
         BlockBreaking.playEffects(level, effects);
     }
