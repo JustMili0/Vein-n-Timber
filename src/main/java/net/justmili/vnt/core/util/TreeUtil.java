@@ -36,18 +36,18 @@ public class TreeUtil {
         return false;
     }
 
-    public static boolean isLog(BlockState state) {
+    public static boolean isAllowedTrunk(BlockState state) {
         return trunkBlocks.contains(BuiltInRegistries.BLOCK.wrapAsHolder(state.getBlock()));
     }
 
-    public static boolean isNetherLog(BlockState state) {
+    public static boolean isSpecialTrunk(BlockState state) {
         return state.is(BlockTags.CRIMSON_STEMS) || state.is(BlockTags.WARPED_STEMS);
     }
 
     // Matches logs of the same kind as log, so special and regular trees don't mix when touching
     public static Predicate<BlockState> isSameLogKind(BlockState log) {
-        boolean special = isNetherLog(log);
-        return state -> isLog(state) && isNetherLog(state) == special;
+        boolean special = isSpecialTrunk(log);
+        return state -> isAllowedTrunk(state) && isSpecialTrunk(state) == special;
     }
 
     public static List<BlockPos> getConnectedLeaves(Level level, BlockPos origin, List<BlockPos> logs, int maxSize, boolean special) {

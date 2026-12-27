@@ -34,7 +34,7 @@ public class TimberOutline {
         if (player == null || level == null) return null;
 
         var state = level.getBlockState(pos);
-        if (!Timber.canSeeTree(player, state) || !Timber.requireShift(player)) return null;
+        if (!Timber.isTrunkVisible(player, state) || !Timber.isShiftRequired(player)) return null;
 
         if (state.getBlock() != blockCache) {
             blockCache = state.getBlock();
@@ -42,8 +42,7 @@ public class TimberOutline {
         }
         if (!isTree(level, pos, state)) return null;
 
-        var color = Config.outlineColor.get();
-        return RENDERER.setColor(color.getAlpha(), color.getRed(), color.getGreen(), color.getBlue());
+        return RENDERER.setColor(Config.outlineColor.getAlpha(), Config.outlineColor.getRed(), Config.outlineColor.getGreen(), Config.outlineColor.getBlue());
     }
 
     private static boolean isTree(Level level, BlockPos origin, BlockState state) {
@@ -51,7 +50,7 @@ public class TimberOutline {
         if (!origin.equals(originCache) || tickBucket != tickBucketCache) {
             originCache = origin.immutable();
             tickBucketCache = tickBucket;
-            treeCache = TreeUtil.isTree(level, origin, SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, origin, logMatch, Timber.TRUNK_RADIUS, Timber.TRUNK_SIZE), TreeUtil.isNetherLog(state));
+            treeCache = TreeUtil.isTree(level, origin, SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, origin, logMatch, Timber.TRUNK_RADIUS, Timber.TRUNK_SIZE), TreeUtil.isSpecialTrunk(state));
         }
         return treeCache;
     }

@@ -27,18 +27,18 @@ public class Timber {
         TreeUtil.refresh();
     }
 
-    public static boolean canSeeTree(Player player, BlockState state) {
-        return Config.enableTimber.get() && !player.isCreative() && TreeUtil.isLog(state) && (Config.doNetherTreeTimber.get() || !TreeUtil.isNetherLog(state)) && tools.contains(BuiltInRegistries.ITEM.wrapAsHolder(player.getMainHandItem().getItem()));
+    public static boolean isTrunkVisible(Player player, BlockState state) {
+        return Config.enableTimber.get() && !player.isCreative() && TreeUtil.isAllowedTrunk(state) && (Config.doNetherTreeTimber.get() || !TreeUtil.isSpecialTrunk(state)) && tools.contains(BuiltInRegistries.ITEM.wrapAsHolder(player.getMainHandItem().getItem()));
     }
 
-    public static boolean requireShift(Player player) {
+    public static boolean isShiftRequired(Player player) {
         return Config.shiftToTimber.get() == player.isShiftKeyDown();
     }
 
     public static void chopDownTree(ServerLevel level, ServerPlayer player, BlockState oldState, BlockState newState, BlockPos pos, boolean wasDestroyed) {
-        if (!wasDestroyed || !(canSeeTree(player, oldState) && requireShift(player))) return;
+        if (!wasDestroyed || !(isTrunkVisible(player, oldState) && isShiftRequired(player))) return;
 
-        boolean nether = TreeUtil.isNetherLog(oldState);
+        boolean nether = TreeUtil.isSpecialTrunk(oldState);
         var logs = SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, pos, TreeUtil.isSameLogKind(oldState), TRUNK_RADIUS, TRUNK_SIZE);
         if (!TreeUtil.isTree(level, pos, logs, nether)) return;
         var leaves = TreeUtil.getConnectedLeaves(level, pos, logs, LEAVES_SIZE, nether);

@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.TagKey
 import net.minecraft.util.ExtraCodecs.TagOrElementLocation
+import java.awt.Color
 import java.nio.file.Path
 import java.util.*
 
@@ -98,6 +99,15 @@ open class ConfigOption<O : Any>(val key: String, val default: O, val codec: Cod
 }
 
 @Suppress("unused")
+class ColorConfigOption(key: String, default: Color, codec: Codec<Color>, limit: OptionBounds<Color>?, flagId: Int, loader: MConfigLoader) :
+    ConfigOption<Color>(key, default, codec, limit, flagId, true, loader) {
+    fun getAlpha() = get().alpha / 255f
+    fun getRed() = get().red / 255f
+    fun getGreen() = get().green / 255f
+    fun getBlue() = get().blue / 255f
+}
+
+@Suppress("unused")
 open class ListConfigOption<E : Any>(key: String, default: List<E>, codec: Codec<List<E>>, limit: OptionBounds<List<E>>?, flagId: Int, loader: MConfigLoader, val collapse: Boolean) :
     ConfigOption<@JvmSuppressWildcards List<E>>(key, default, codec, limit, flagId, false, loader) {
     override fun set(value: List<E>, sync: Boolean) = super.set(ListCodec.normalize(value, collapse), sync)
@@ -121,19 +131,6 @@ class HolderSetConfigOption<E : Any>(key: String, default: List<TagOrElementLoca
     fun contains(value: E) = contains(registry.wrapAsHolder(value))
     fun contains(holder: Holder<E>): Boolean = get().any { entry -> if (entry.tag()) holder.`is`(TagKey.create(registry.key(), entry.id())) else holder.`is`(entry.id()) }
 
-    /**
-     * Gets the values covered by this option as a [HolderSet].
-     *
-     * All entries are turned into registry entries. If the option is a single tag, that tag is returned as is.
-     * Otherwise, a plain set of all the entries is returned, with tags replaced by their contents.
-     *
-     * Invalid entries are skipped and only logged when [net.justmili.mcl.config.Config.enableDebug] is enabled.
-     *
-     * A new set is built on each call. Only call it after tags have loaded, as unloaded tags are treated as missing.
-     * Call again after datapack reload to update set entries if anything changed.
-     *
-     * @return the set of matching entries, empty if nothing could be found
-     */
     fun getHolderSet(): HolderSet<E> {
         val getter: HolderGetter<E> = /*? if >= 1.21.11 {*//*registry*//*?} else {*/registry.asLookup()/*?}*/
         val entries = get()

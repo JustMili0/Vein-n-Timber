@@ -1,6 +1,5 @@
 package net.justmili.mcl.v1.common.configlib
 
-import net.justmili.mcl.v1.common.configlib.converter.OldConfigLoader
 import net.justmili.mcl.v1.common.configlib.items.CategoryItem
 import net.justmili.mcl.v1.common.configlib.serializers.*
 import net.justmili.mcl.v1.common.configlib.sync.MConfigSync
@@ -14,8 +13,7 @@ class MConfigLoader(val modId: String, val customFileName: String?, val configTy
     val path: Path
     val sync: MConfigSync?
     val root = CategoryItem("root", null)
-    private val serializer = getSerializer(fileType)
-    private var convertLoader: OldConfigLoader? = null
+    private val serializer = getSerializer()
 
     init {
         val configDir = Platform.CONFIG_DIR
@@ -28,11 +26,6 @@ class MConfigLoader(val modId: String, val customFileName: String?, val configTy
 
         // The id is the same on both sides as long as both have the same mod and file name
         this.sync = if (configType == ConfigTypes.SERVER_PRIORITY_COMMON) MConfigSync("$modId:${path.nameWithoutExtension}", root, path) else null
-    }
-
-    internal fun addForConversion(oldPath: Path, deleteOldFile: Boolean) {
-        val oldConfigs = convertLoader ?: OldConfigLoader().also { this.convertLoader = it }
-        oldConfigs.add(oldPath, deleteOldFile)
     }
 
     internal fun tryWrite(): Boolean {
@@ -61,19 +54,12 @@ class MConfigLoader(val modId: String, val customFileName: String?, val configTy
         if (path.exists()) {
             if (tryRead()) tryWrite()
         } else {
-            convertLoader?.importInto(root)
-            if (tryWrite()) convertLoader?.deleteConverted()
+            tryWrite()
         }
-        convertLoader = null
     }
 
-    private fun getSerializer(fileType: FileTypes): ConfigIO {
-        return when (fileType) {
-            FileTypes.JSON -> JsonIO
-            FileTypes.JSON5 -> Json5IO
-            FileTypes.PROPERTIES -> PropertiesIO
-            FileTypes.TOML -> TomlIO
-        }
+    private fun getSerializer(): ConfigIO {
+        return Json5IO
     }
 
     private fun getPath(directory: Path, fileName: String, suffix: String, extension: String, usesSuffix: Boolean): Path {

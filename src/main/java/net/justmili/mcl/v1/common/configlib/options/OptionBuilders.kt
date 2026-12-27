@@ -43,19 +43,8 @@ abstract class OptionBuilder<O : Any, B : OptionBuilder<O, B>>(protected val loa
         return self()
     }
 
-    fun addImage(path: ResourceLocation): B {
-        this.attachedImage = path
-        return self()
-    }
-
     fun addComment(comment: String): B {
         this.comment = ConfigIO.joinComments(this.comment, comment)
-        return self()
-    }
-
-    fun tryGetOldConfigKeyValue(oldKey: String): B {
-        require(oldKey.isNotBlank()) { "Old key of config option '$key' can't be blank." }
-        this.oldKey = oldKey
         return self()
     }
 
@@ -138,6 +127,8 @@ class EnumOptionBuilder<E : Enum<E>>(loader: MConfigLoader, cat: CategoryItem, k
 abstract class ColorOptionBuilder<B : ColorOptionBuilder<B>>(loader: MConfigLoader, cat: CategoryItem, key: String, private val hasAlpha: Boolean) : OptionBuilder<Color, B>(loader, cat, key, if (hasAlpha) ColorCodec.ARGB_HEX else ColorCodec.RGB_HEX) {
     override fun isText() = true
     override fun getLimit() = if (hasAlpha) ArgbBounds else RgbBounds
+    override fun create(value: Color, limit: OptionBounds<Color>?) = ColorConfigOption(key, value, codec, limit, flagId, loader)
+    override fun buildOption() = super.buildOption() as ColorConfigOption
     protected fun setColor(color: Color) = setDefaultValue(color)
     protected fun parseHex(hex: String) = Colors.hexToColor(hex, hasAlpha)
 }

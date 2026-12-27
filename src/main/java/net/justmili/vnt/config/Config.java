@@ -18,7 +18,7 @@ public class Config {
     public static final MConfigBuilder CLIENT = getBuilder(ConfigTypes.CLIENT);
     public static final MConfigBuilder COMMON_CLIENT = getBuilder(ConfigTypes.CLIENT_PRIORITY_COMMON);
     public static final MConfigBuilder COMMON_SERVER = getBuilder(ConfigTypes.SERVER_PRIORITY_COMMON);
-    public static ConfigOption<Color> outlineColor;
+    public static ColorConfigOption outlineColor;
     public static ConfigOption<Float> veinBreakVolume;
     public static ConfigOption<Float> trunkBreakVolume;
     public static ConfigOption<Float> leavesBreakVolume;

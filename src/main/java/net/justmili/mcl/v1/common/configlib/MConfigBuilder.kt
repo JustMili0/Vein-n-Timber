@@ -7,7 +7,6 @@ import net.justmili.mcl.v1.common.configlib.options.*
 import net.justmili.mcl.v1.common.configlib.serializers.ConfigIO
 import net.minecraft.core.Registry
 import net.minecraft.server.MinecraftServer
-import java.nio.file.Path
 import java.util.function.Consumer
 
 @Suppress("unused")
@@ -25,11 +24,6 @@ class MConfigBuilder @JvmOverloads constructor(val modId: String, val customFile
     }
 
     fun reload(server: MinecraftServer?) = loader.reload(server)
-
-    @JvmOverloads fun tryConvertOldConfig(oldPath: String, deleteOldFile: Boolean = true): MConfigBuilder {
-        loader.addForConversion(Path.of(oldPath), deleteOldFile)
-        return this
-    }
 
     open class ConfigBuilder(private val loader: MConfigLoader, private val category: CategoryItem) {
 

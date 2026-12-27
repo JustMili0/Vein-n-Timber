@@ -16,6 +16,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.function.Predicate;
+
 import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*/v1/*?} else {*//*v2*//*?}*/.ConventionalBlockTags;
 
 public class Veinminer {
@@ -32,21 +34,31 @@ public class Veinminer {
         tools = Config.veinminerTools.getHolderSet();
     }
 
-    public static boolean canSeeVein(Player player, BlockState state) {
-        var tool = player.getMainHandItem();
-        return Config.enableVeinminer.get() && !player.isCreative() && blocks.contains(BuiltInRegistries.BLOCK.wrapAsHolder(state.getBlock())) && tools.contains(BuiltInRegistries.ITEM.wrapAsHolder(tool.getItem())) && tool.isCorrectToolForDrops(state);
+    public static boolean isAllowedBlock(BlockState state) {
+        return blocks.contains(BuiltInRegistries.BLOCK.wrapAsHolder(state.getBlock()));
     }
 
-    public static boolean requireShift(Player player) {
+    // Blocks that belong to the same vein as origin, which are the configured blocks similar to it
+    public static Predicate<BlockState> isInSameVeinAs(BlockState origin) {
+        var similar = TagUtil.hasSimilarBlockTags(origin, ConventionalBlockTags.ORES);
+        return state -> isAllowedBlock(state) && similar.test(state);
+    }
+
+    public static boolean isVeinVisible(Player player, BlockState state) {
+        var tool = player.getMainHandItem();
+        return Config.enableVeinminer.get() && !player.isCreative() && isAllowedBlock(state) && tools.contains(BuiltInRegistries.ITEM.wrapAsHolder(tool.getItem())) && tool.isCorrectToolForDrops(state);
+    }
+
+    public static boolean isShiftRequired(Player player) {
         return Config.shiftToVeinmine.get() == player.isShiftKeyDown();
     }
 
     public static void mineOreVein(ServerLevel level, ServerPlayer player, BlockState oldState, BlockState newState, BlockPos pos, boolean wasDestroyed) {
-        if (!wasDestroyed || !(canSeeVein(player, oldState) && requireShift(player))) return;
+        if (!wasDestroyed || !(isVeinVisible(player, oldState) && isShiftRequired(player))) return;
 
         // Mine ore vein and play effects
         var tool = player.getMainHandItem();
-        var ores = SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, pos, TagUtil.hasSimilarBlockTags(oldState, ConventionalBlockTags.ORES), RADIUS, SIZE);
+        var ores = SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, pos, isInSameVeinAs(oldState), RADIUS, SIZE);
         var effects = new BreakEffectsBatch(BreakEffectType.VEIN, ores.size());
         for (var ore : ores) {
             if (!level.mayInteract(player, ore)) continue;
