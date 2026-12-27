@@ -20,9 +20,11 @@
   "environment": "*",
   "entrypoints": {
     "main": [
+      "net.justmili.mcl.CoreLibs",
       "net.justmili.vnt.VeinAndTimber"
     ],
     "client": [
+      "net.justmili.mcl.client.FabricClient",
       "net.justmili.vnt.client.FabricClient"
     ]
   },

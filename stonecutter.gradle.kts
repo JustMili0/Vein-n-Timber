@@ -6,7 +6,7 @@ plugins {
     id("dslprops-props")
 }
 
-stonecutter active "1.21.1"
+stonecutter active "1.20.1"
 
 // See https://stonecutter.kikugie.dev/wiki/config/params
 stonecutter parameters {

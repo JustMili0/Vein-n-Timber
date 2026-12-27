@@ -3,21 +3,25 @@ package net.justmili.vnt.core.network;
 import io.netty.handler.codec.DecoderException;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import net.justmili.mcl.v1.common.network.ModdedPayload;
+import net.justmili.mcl.v1.common.network.util.NetUtil;
 import net.justmili.vnt.VeinAndTimber;
 import net.justmili.vnt.config.BreakEffectType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
+
+    //? if >= 1.20.5 {
+/*import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ *///?}
 
 // Tells every client with the mod installed to play block break effects using client's config instead of server defaults.
 // Broken blocks are carried all at once. Positions are sent as offsets from first, and states though a palette
-public record BreakEffectsPacket(BreakEffectType effectType, int[] stateIds, long[] positions) implements CustomPacketPayload {
-    public static final Type<BreakEffectsPacket> TYPE = new Type<>(VeinAndTimber.asId("block_break_effects"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, BreakEffectsPacket> CODEC = CustomPacketPayload.codec(BreakEffectsPacket::write, BreakEffectsPacket::read);
+public record BreakEffectsPacket(BreakEffectType effectType, int[] stateIds, long[] positions) implements ModdedPayload {
+    public static final NetUtil.Channel<BreakEffectsPacket> CHANNEL = new NetUtil.Channel<>(VeinAndTimber.asId("block_break_effects"), BreakEffectsPacket::read);
 
-    private static BreakEffectsPacket read(RegistryFriendlyByteBuf buf) {
+    private static BreakEffectsPacket read(FriendlyByteBuf buf) {
         var effectType = buf.readEnum(BreakEffectType.class);
         int count = buf.readVarInt();
         // Throw if block count is larger than what's left to read
@@ -57,7 +61,8 @@ public record BreakEffectsPacket(BreakEffectType effectType, int[] stateIds, lon
         return (value >>> 1) ^ -(value & 1);
     }
 
-    private void write(RegistryFriendlyByteBuf buf) {
+    @Override
+    public void write(FriendlyByteBuf buf) {
         buf.writeEnum(effectType);
         buf.writeVarInt(positions.length);
         if (positions.length == 0) return;
@@ -94,8 +99,10 @@ public record BreakEffectsPacket(BreakEffectType effectType, int[] stateIds, lon
         }
     }
 
+    /*? if >= 1.20.5 {*//*@Override public @NotNull CustomPacketPayload.Type<BreakEffectsPacket> type() { return CHANNEL.type; }*//*?}*/
+
     @Override
-    public @NotNull Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public @NotNull ResourceLocation id() {
+        return CHANNEL.id;
     }
 }

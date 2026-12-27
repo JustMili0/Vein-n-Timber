@@ -29,11 +29,9 @@ public class Config {
     public static float trunkBreakSoundsPercentage;
     public static float leavesBreakSoundPercentage;
 
-    public static FloatColor inactiveOutlineColor;
     public static FloatColor activeOutlineColor;
 
     public static void initClient() {
-        inactiveOutlineColor = new FloatColor(0.6f, 0.4f);
         activeOutlineColor = new FloatColor(0.6f, 1f);
     }
 

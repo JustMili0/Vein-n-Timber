@@ -1,6 +1,8 @@
 package net.justmili.vnt;
 
 import net.fabricmc.api.ModInitializer;
+import net.justmili.mcl.v1.common.resources.util.IdUtil;
+import net.justmili.mcl.v1.common.util.ModUtil;
 import net.justmili.vnt.config.Config;
 import net.justmili.vnt.core.registries.EventRegistry;
 import net.justmili.vnt.core.registries.PacketRegistry;
@@ -14,16 +16,16 @@ public class VeinAndTimber implements ModInitializer {
     public static final String NAME = "Vein n' Timber";
     public static final String BUILD = "1.0.1";
 
-    public static ResourceLocation asId(String path) {
-        return ResourceLocation.fromNamespaceAndPath(ID, path);
-    }
-
     @Override
     public void onInitialize() {
-        LOGGER.info("Initializing {} ({}) version {}", NAME, ID, BUILD);
+        ModUtil.specialInitMessage(LOGGER, NAME, ID, BUILD, ModUtil.VersionType.CUSTOM);
         Config.initCommonClient();
         Config.initCommon();
         PacketRegistry.init();
         EventRegistry.init();
+    }
+
+    public static ResourceLocation asId(String path) {
+        return IdUtil.asIdOf(ID, path);
     }
 }

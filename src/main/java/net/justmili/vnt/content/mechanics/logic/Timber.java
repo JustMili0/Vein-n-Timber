@@ -1,5 +1,6 @@
 package net.justmili.vnt.content.mechanics.logic;
 
+import net.justmili.mcl.v1.common.search.SearchAlgorithms;
 import net.justmili.vnt.config.*;
 import net.justmili.vnt.core.util.*;
 import net.minecraft.core.BlockPos;
@@ -25,9 +26,10 @@ public class Timber {
     public static void chopDownTree(ServerLevel level, ServerPlayer player, BlockState oldState, BlockState newState, BlockPos pos, boolean wasDestroyed) {
         if (!wasDestroyed || !(canSeeTree(player, oldState) && requireShift(player))) return;
 
-        var logs = BlockBreaking.breadthFirstSearch(level, pos, TreeUtil::isLog, TRUNK_RADIUS, TRUNK_SIZE);
-        if (!TreeUtil.isTree(level, pos, logs)) return;
-        var leaves = TreeUtil.getConnectedLeaves(level, pos, logs, LEAVES_SIZE);
+        boolean nether = TreeUtil.isNetherLog(oldState);
+        var logs = SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, pos, TreeUtil.isSameLogKind(oldState), TRUNK_RADIUS, TRUNK_SIZE);
+        if (!TreeUtil.isTree(level, pos, logs, nether)) return;
+        var leaves = TreeUtil.getConnectedLeaves(level, pos, logs, LEAVES_SIZE, nether);
 
         var tool = player.getMainHandItem();
         boolean leavesDamageTool = Config.leavesDamageTool;

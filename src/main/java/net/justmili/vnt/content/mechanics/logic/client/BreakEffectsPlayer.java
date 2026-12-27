@@ -1,9 +1,9 @@
-package net.justmili.vnt.client;
+package net.justmili.vnt.content.mechanics.logic.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.justmili.vnt.core.network.BreakEffectsPacket;
 import net.justmili.mcl.v1.common.world.util.Sounds;
+import net.justmili.vnt.core.network.BreakEffectsPacket;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;

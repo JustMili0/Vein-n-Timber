@@ -1,8 +1,8 @@
 package net.justmili.vnt.core.registries;
 
+import net.justmili.mcl.v1.common.events.PlayerEvents;
 import net.justmili.vnt.content.mechanics.logic.Timber;
 import net.justmili.vnt.content.mechanics.logic.Veinminer;
-import net.justmili.mcl.v1.common.events.PlayerEvents;
 
 public class EventRegistry {
 

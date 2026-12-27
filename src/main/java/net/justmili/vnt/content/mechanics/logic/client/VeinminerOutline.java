@@ -1,18 +1,19 @@
-package net.justmili.vnt.client.renderer;
+package net.justmili.vnt.content.mechanics.logic.client;
 
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.justmili.mcl.v1.client.rendering.util.BlockGroupOutlineRenderer;
 import net.justmili.mcl.v1.client.util.GameUtil;
 import net.justmili.mcl.v1.common.resources.util.TagUtil;
+import net.justmili.vnt.config.Config;
 import net.justmili.vnt.content.mechanics.logic.Veinminer;
-import net.justmili.vnt.core.util.client.OutlineRGB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.function.Predicate;
 
-public class OreVeinOutline {
+import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*/v1/*?} else {*//*v2*//*?}*/.ConventionalBlockTags;
+
+public class VeinminerOutline {
     private static Predicate<BlockState> oreMatch = state -> false;
     private static final BlockGroupOutlineRenderer RENDERER = new BlockGroupOutlineRenderer(state -> oreMatch.test(state), Veinminer.RADIUS, Veinminer.SIZE, true);
     private static Block blockCache;
@@ -24,14 +25,14 @@ public class OreVeinOutline {
         if (player == null || level == null) return null;
 
         var state = level.getBlockState(pos);
-        if (!Veinminer.canSeeVein(player, state)) return null;
+        if (!Veinminer.canSeeVein(player, state) || !Veinminer.requireShift(player)) return null;
 
         if (state.getBlock() != blockCache) {
             blockCache = state.getBlock();
             oreMatch = TagUtil.hasSimilarBlockTags(state, ConventionalBlockTags.ORES);
         }
 
-        var color = OutlineRGB.get(Veinminer.requireShift(player));
+        var color = Config.activeOutlineColor;
         return RENDERER.setColor(color.a(), color.r(), color.g(), color.b());
     }
 }
