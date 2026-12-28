@@ -17,7 +17,7 @@ import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import java.util.concurrent.CopyOnWriteArrayList
 
-import net.fabricmc.fabric.api.networking.v1./*? if >= 26.2 {*//*ClientboundPlayChannelEvents*//*?} else {*/S2CPlayChannelEvents/*?}*/ as PlayChannelEvents
+import net.fabricmc.fabric.api.networking.v1./*? if >= 26.1 {*//*ClientboundPlayChannelEvents*//*?} else {*/S2CPlayChannelEvents/*?}*/ as PlayChannelEvents
 import net.minecraft.network.protocol./*? if >= 1.20.5 {*//*common*//*?} else {*/game/*?}*/.ClientboundCustomPayloadPacket
 
 class MConfigSync(val id: String, private val root: CategoryItem, private val lock: Any) {
