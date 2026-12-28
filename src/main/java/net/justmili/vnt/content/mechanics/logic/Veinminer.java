@@ -62,7 +62,7 @@ public class Veinminer {
         for (var ore : ores) {
             if (!level.mayInteract(player, ore)) continue;
             if (!BlockBreaking.canAfford(tool)) break; // Stop if tool durability is <= 1
-            BlockBreaking.destroy(level, player, tool, level.getBlockState(ore), pos, ore, Config.veinDropSpot.get(), effects, true);
+            BlockBreaking.destroy(level, player, tool, level.getBlockState(ore), newState, pos, ore, Config.veinDropSpot.get(), effects, true);
         }
         BlockBreaking.playEffects(level, effects);
     }

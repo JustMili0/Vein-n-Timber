@@ -12,6 +12,7 @@ import net.justmili.mcl.v1.client.util.GameUtil
 import net.justmili.mcl.v1.common.configlib.MConfigLogger
 import net.justmili.mcl.v1.common.configlib.codecs.ConfigCodec
 import net.justmili.mcl.v1.common.configlib.items.CategoryItem
+import net.justmili.mcl.v1.common.events.MConfigEvents
 import net.justmili.mcl.v1.common.network.util.NetUtil
 import net.minecraft.server.MinecraftServer
 import java.util.concurrent.CopyOnWriteArrayList
@@ -51,6 +52,7 @@ class MConfigSync(val id: String, private val root: CategoryItem, private val lo
         val packet = packetOf(json) ?: return
 
         NetUtil.sendToAll(server, packet)
+        MConfigEvents.SYNC_ALL_CLIENTBOUND.invoker().onSync(this, server)
     }
 
     private fun encode(): String? {
@@ -77,7 +79,7 @@ class MConfigSync(val id: String, private val root: CategoryItem, private val lo
                 val player = handler.player
                 for (sync in SYNCS) {
                     val packet = sync.toJson()?.let { sync.packetOf(it) } ?: continue
-                    NetUtil.trySend(player, packet)
+                    if (NetUtil.trySend(player, packet)) MConfigEvents.SYNC_CLIENTBOUND.invoker().onSync(sync, player)
                 }
             }
         }
@@ -87,7 +89,10 @@ class MConfigSync(val id: String, private val root: CategoryItem, private val lo
         fun initClientboundReceiver() {
             NetUtil.Client.initClientboundPlayReceiver(ConfigSyncPacket.CHANNEL) { (config, json) ->
                 // Singleplayer host already has server's values. They are the server
-                if (!GameUtil.CLIENT.hasSingleplayerServer()) SYNCS.firstOrNull { it.id == config }?.apply(json)
+                if (GameUtil.CLIENT.hasSingleplayerServer()) return@initClientboundPlayReceiver
+                val sync = SYNCS.firstOrNull { it.id == config } ?: return@initClientboundPlayReceiver
+                sync.apply(json)
+                MConfigEvents.SYNC_RECEIVED.invoker().onReceived(sync)
             }
             ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> SYNCS.forEach { it.clear() } }
         }

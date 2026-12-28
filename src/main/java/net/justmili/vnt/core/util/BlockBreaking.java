@@ -33,7 +33,7 @@ public class BlockBreaking {
         return tool.getMaxDamage() - tool.getDamageValue() > 1;
     }
 
-    public static void destroy(ServerLevel level, ServerPlayer player, ItemStack tool, BlockState state, BlockPos origin, BlockPos pos, DropPlacements dropPlace, BreakEffectsBatch effects, boolean damageTool) {
+    public static void destroy(ServerLevel level, ServerPlayer player, ItemStack tool, BlockState oldState, BlockState newState, BlockPos origin, BlockPos pos, DropPlacements dropPlace, BreakEffectsBatch effects, boolean damageTool) {
         Consumer<List<ItemStack>> drops = dropPlace == DropPlacements.WHERE_BROKEN? null : stacks -> {
             var dropPos = dropPlace.posByPlace(pos, origin, player);
             for (var stack : stacks) {
@@ -41,8 +41,8 @@ public class BlockBreaking {
                 if (!stack.isEmpty()) Block.popResource(level, dropPos, stack);
             }
         };
-        if (!LevelUtil.breakBlock(level, player, tool, state, state.getFluidState().createLegacyBlock(), pos, drops, state.is(BlockTags.LEAVES)? Block.UPDATE_CLIENTS : Block.UPDATE_ALL, true, false, damageTool, false)) return;
-        effects.add(pos, state);
+        if (!LevelUtil.breakBlock(level, player, tool, oldState, newState, pos, drops, oldState.is(BlockTags.LEAVES)? Block.UPDATE_CLIENTS : Block.UPDATE_ALL, true, false, damageTool, false)) return;
+        effects.add(pos, oldState);
     }
 
     // Send the effects of every block in the batch at once, one packet per client with the mod instead of one per block

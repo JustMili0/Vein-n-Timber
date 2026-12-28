@@ -59,7 +59,7 @@ public class Timber {
         for (var log : logs) {
             if (!level.mayInteract(player, log)) continue;
             if (!BlockBreaking.canAfford(tool)) break; // Stop if tool durability is <= 1
-            BlockBreaking.destroy(level, player, tool, level.getBlockState(log), pos, log, trunkDropPlace, trunkEffects, true);
+            BlockBreaking.destroy(level, player, tool, level.getBlockState(log), newState, pos, log, trunkDropPlace, trunkEffects, true);
         }
         BlockBreaking.playEffects(level, trunkEffects);
         if (Config.doLeafBreaking.get()) {
@@ -67,7 +67,7 @@ public class Timber {
             for (var leaf : leaves) {
                 if (!level.mayInteract(player, leaf)) continue;
                 if (!BlockBreaking.canAfford(tool) && leavesDamageTool) break; // Stop if tool durability is <= 1
-                BlockBreaking.destroy(level, player, tool, level.getBlockState(leaf), pos, leaf, leavesDropPlace, leavesEffects, leavesDamageTool);
+                BlockBreaking.destroy(level, player, tool, level.getBlockState(leaf), newState, pos, leaf, leavesDropPlace, leavesEffects, leavesDamageTool);
             }
             BlockBreaking.playEffects(level, leavesEffects);
         }

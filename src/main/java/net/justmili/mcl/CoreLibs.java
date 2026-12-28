@@ -13,7 +13,7 @@ public class CoreLibs implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(CoreLibs.class);
     public static final String ID = "corelibs";
     public static final String NAME = "Millie's Core Libraries";
-    public static final String BUILD = "1.0.16b";
+    public static final String BUILD = "1.0.17b";
 
     @Override
     public void onInitialize() {
