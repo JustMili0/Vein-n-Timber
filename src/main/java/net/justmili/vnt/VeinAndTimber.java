@@ -14,15 +14,15 @@ public class VeinAndTimber implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(VeinAndTimber.class);
     public static final String ID = "vein_n_timber";
     public static final String NAME = "Vein n' Timber";
-    public static final String BUILD = "1.1.0-beta.2";
+    public static final String BUILD = "1.1.0-beta.3";
 
     @Override
     public void onInitialize() {
         ModUtil.specialInitMessage(LOGGER, NAME, ID, BUILD, ModUtil.VersionType.CUSTOM);
-        Config.initCommonClient();
-        Config.initCommonServer();
-        PacketRegistry.init();
-        EventRegistry.init();
+        Config.INSTANCE.initCommonClient();
+        Config.INSTANCE.initCommonServer();
+        PacketRegistry.INSTANCE.init();
+        EventRegistry.INSTANCE.init();
     }
 
     public static ResourceLocation asId(String path) {

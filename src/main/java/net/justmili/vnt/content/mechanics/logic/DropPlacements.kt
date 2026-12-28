@@ -1,10 +1,9 @@
-package net.justmili.vnt.content.mechanics.logic;
+package net.justmili.vnt.content.mechanics.logic
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.BlockPos
+import net.minecraft.world.entity.player.Player
 
-// Enum prepared for later 1.1 update that will add a config
-public enum DropPlacements {
+enum class DropPlacements {
     WHERE_BROKEN,
     ORIGIN_POS,
     ORIGIN_XZ,
@@ -12,12 +11,10 @@ public enum DropPlacements {
     PLAYER_INV;
 
     // Return position where block drop should be
-    public BlockPos posByPlace(BlockPos broken, BlockPos origin, Player player) {
-        return switch (this) {
-            case WHERE_BROKEN -> broken;
-            case ORIGIN_POS -> origin;
-            case ORIGIN_XZ -> new BlockPos(origin.getX(), broken.getY(), origin.getZ());
-            case PLAYER_POS, PLAYER_INV -> player.blockPosition(); // PLAYER_INV uses this as the spot for what doesn't fit in the inventory
-        };
+    fun posByPlace(broken: BlockPos, origin: BlockPos, player: Player): BlockPos = when (this) {
+        WHERE_BROKEN -> broken
+        ORIGIN_POS -> origin
+        ORIGIN_XZ -> BlockPos(origin.x, broken.y, origin.z)
+        PLAYER_POS, PLAYER_INV -> player.blockPosition()
     }
 }

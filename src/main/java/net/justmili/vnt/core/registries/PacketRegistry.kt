@@ -1,10 +1,10 @@
-package net.justmili.vnt.core.registries;
+package net.justmili.vnt.core.registries
 
-import net.justmili.vnt.core.network.BreakEffectsPacket;
+import net.justmili.vnt.core.network.BreakEffectsPacket
 
-public class PacketRegistry {
+object PacketRegistry {
 
-    public static void init() {
-        BreakEffectsPacket.CHANNEL.initClientboundPayload();
+    fun init() {
+        BreakEffectsPacket.CHANNEL.initClientboundPayload()
     }
 }

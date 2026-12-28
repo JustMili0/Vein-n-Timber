@@ -1,32 +1,28 @@
-package net.justmili.vnt.content.mechanics.logic;
+package net.justmili.vnt.content.mechanics.logic
 
-import net.justmili.mcl.v1.common.util.Maths;
-import net.justmili.vnt.config.Config;
+import net.justmili.mcl.v1.common.util.Maths.ceil
+import net.justmili.vnt.config.Config
 
-public enum BreakEffectType {
+enum class BreakEffectType {
     VEIN,
     TRUNK,
     LEAVES;
 
-    public boolean particles() {
-        return switch (this) {
-            case VEIN -> Config.doVeinBreakParticles.get();
-            case TRUNK -> Config.doTrunkBreakParticles.get();
-            case LEAVES -> Config.doLeafBreakParticles.get();
-        };
+    fun particles(): Boolean = when (this) {
+        VEIN -> Config.doVeinBreakParticles.get()
+        TRUNK -> Config.doTrunkBreakParticles.get()
+        LEAVES -> Config.doLeafBreakParticles.get()
     }
 
-    public float soundPercentage() {
-        return switch (this) {
-            case VEIN -> Config.veinBreakVolume.get();
-            case TRUNK -> Config.trunkBreakVolume.get();
-            case LEAVES -> Config.leavesBreakVolume.get();
-        };
+    fun soundPercentage(): Float = when (this) {
+        VEIN -> Config.veinBreakVolume.get()
+        TRUNK -> Config.trunkBreakVolume.get()
+        LEAVES -> Config.leavesBreakVolume.get()
     }
 
     // Return whether the block at this index plays its break sound, spreading the sounds evenly over the group
-    public boolean playAt(int index) {
-        float soundPercentage = soundPercentage();
-        return soundPercentage > 0 && Maths.ceil((index + 1) * soundPercentage) > Maths.ceil(index * soundPercentage);
+    fun playAt(index: Int): Boolean {
+        val soundPercentage = soundPercentage()
+        return soundPercentage > 0 && ceil((index + 1) * soundPercentage) > ceil(index * soundPercentage)
     }
 }

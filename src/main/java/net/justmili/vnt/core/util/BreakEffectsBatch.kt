@@ -1,38 +1,25 @@
-package net.justmili.vnt.core.util;
+package net.justmili.vnt.core.util
 
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import it.unimi.dsi.fastutil.longs.LongArrayList;
-import net.justmili.vnt.content.mechanics.logic.BreakEffectType;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
+import it.unimi.dsi.fastutil.ints.IntArrayList
+import it.unimi.dsi.fastutil.longs.LongArrayList
+import net.justmili.vnt.content.mechanics.logic.BreakEffectType
+import net.minecraft.core.BlockPos
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
 
 // Gets broken blocks all at once to send with one packet instead of multiple
-public class BreakEffectsBatch {
-    private final BreakEffectType effectType;
-    private final LongArrayList positions;
-    private final IntArrayList stateIds;
+class BreakEffectsBatch(private val effectType: BreakEffectType, expectedSize: Int) {
+    private val positions = LongArrayList(expectedSize)
+    private val stateIds = IntArrayList(expectedSize)
 
-    public BreakEffectsBatch(BreakEffectType effectType, int expectedSize) {
-        this.effectType = effectType;
-        this.positions = new LongArrayList(expectedSize);
-        this.stateIds = new IntArrayList(expectedSize);
+    fun add(pos: BlockPos, state: BlockState) {
+        positions.add(pos.asLong())
+        stateIds.add(Block.getId(state))
     }
 
-    public void add(BlockPos pos, BlockState state) {
-        positions.add(pos.asLong());
-        stateIds.add(Block.getId(state));
-    }
+    fun effectType() = effectType
 
-    public BreakEffectType effectType() {
-        return effectType;
-    }
+    fun positions(): LongArray = positions.toLongArray()
 
-    public long[] positions() {
-        return positions.toLongArray();
-    }
-
-    public int[] stateIds() {
-        return stateIds.toIntArray();
-    }
+    fun stateIds(): IntArray = stateIds.toIntArray()
 }

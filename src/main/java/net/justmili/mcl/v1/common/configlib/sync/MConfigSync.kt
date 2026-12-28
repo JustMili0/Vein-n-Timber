@@ -7,7 +7,6 @@ import io.netty.buffer.ByteBufUtil
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.justmili.mcl.v1.client.util.GameUtil
 import net.justmili.mcl.v1.common.configlib.MConfigLogger
 import net.justmili.mcl.v1.common.configlib.codecs.ConfigCodec
@@ -15,13 +14,11 @@ import net.justmili.mcl.v1.common.configlib.items.CategoryItem
 import net.justmili.mcl.v1.common.events.MConfigEvents
 import net.justmili.mcl.v1.common.network.util.NetUtil
 import net.minecraft.server.MinecraftServer
+import net.minecraft.server.level.ServerPlayer
 import java.util.concurrent.CopyOnWriteArrayList
 
-//? if >= 1.20.5 {
-/*import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket
- *///?} else {
-import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket
-//?}
+import net.fabricmc.fabric.api.networking.v1./*? if >= 26.2 {*//*ClientboundPlayChannelEvents*//*?} else {*/S2CPlayChannelEvents/*?}*/ as PlayChannelEvents
+import net.minecraft.network.protocol./*? if >= 1.20.5 {*//*common*//*?} else {*/game/*?}*/.ClientboundCustomPayloadPacket
 
 class MConfigSync(val id: String, private val root: CategoryItem, private val lock: Any) {
     private var sent: String? = null
@@ -74,13 +71,14 @@ class MConfigSync(val id: String, private val root: CategoryItem, private val lo
         fun initClientbound() {
             ConfigSyncPacket.CHANNEL.initClientboundPayload()
 
-            // Everything is sent on join, anything after is sent on reload
-            ServerPlayConnectionEvents.JOIN.register { handler, _, _ ->
-                val player = handler.player
-                for (sync in SYNCS) {
-                    val packet = sync.toJson()?.let { sync.packetOf(it) } ?: continue
-                    if (NetUtil.trySend(player, packet)) MConfigEvents.SYNC_CLIENTBOUND.invoker().onSync(sync, player)
-                }
+            // Everything is sent when the client can receive it, anything after is sent on reload
+            PlayChannelEvents.REGISTER.register { handler, _, _, channels -> if (ConfigSyncPacket.CHANNEL.id in channels) sendAllTo(handler.player) }
+        }
+
+        private fun sendAllTo(player: ServerPlayer) {
+            for (sync in SYNCS) {
+                val packet = sync.toJson()?.let { sync.packetOf(it) } ?: continue
+                if (NetUtil.trySend(player, packet)) MConfigEvents.SYNC_CLIENTBOUND.invoker().onSync(sync, player)
             }
         }
 
