@@ -3,8 +3,7 @@ package net.justmili.vnt.content.mechanics.logic;
 import net.justmili.mcl.v1.common.resources.util.TagUtil;
 import net.justmili.mcl.v1.common.search.SearchAlgorithms;
 import net.justmili.vnt.config.Config;
-import net.justmili.vnt.core.util.BlockBreaking;
-import net.justmili.vnt.core.util.BreakEffectsBatch;
+import net.justmili.vnt.core.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,7 +33,7 @@ public class Veinminer {
     }
 
     public static boolean isAllowedBlock(BlockState state) {
-        return blocks.contains(BuiltInRegistries.BLOCK.wrapAsHolder(state.getBlock()));
+        return blocks.contains(Util.getHolder(state.getBlock()));
     }
 
     // Blocks that belong to the same vein as origin, which are the configured blocks similar to it
@@ -45,15 +44,11 @@ public class Veinminer {
 
     public static boolean isVeinVisible(Player player, BlockState state) {
         var tool = player.getMainHandItem();
-        return Config.enableVeinminer.get() && !player.isCreative() && isAllowedBlock(state) && tools.contains(BuiltInRegistries.ITEM.wrapAsHolder(tool.getItem())) && tool.isCorrectToolForDrops(state);
-    }
-
-    public static boolean isShiftRequired(Player player) {
-        return Config.shiftToVeinmine.get() == player.isShiftKeyDown();
+        return Config.enableVeinminer.get() && !player.isCreative() && isAllowedBlock(state) && tools.contains(Util.getHolder(tool.getItem())) && tool.isCorrectToolForDrops(state);
     }
 
     public static void mineOreVein(ServerLevel level, ServerPlayer player, BlockState oldState, BlockState newState, BlockPos pos, boolean wasDestroyed) {
-        if (!wasDestroyed || !(isVeinVisible(player, oldState) && isShiftRequired(player))) return;
+        if (!wasDestroyed || !(isVeinVisible(player, oldState) && Util.isShiftRequired(player, Config.shiftToVeinmine))) return;
 
         // Mine ore vein and play effects
         var tool = player.getMainHandItem();

@@ -2,7 +2,6 @@ package net.justmili.vnt.core.registries.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.justmili.mcl.v1.client.events.BlockOutlineRenderEvent;
 import net.justmili.mcl.v1.common.events.MConfigEvents;

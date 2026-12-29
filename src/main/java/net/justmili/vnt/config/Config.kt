@@ -39,6 +39,7 @@ object Config {
     lateinit var maxLeavesSize: ConfigOption<Int>
     lateinit var enableVeinminer: ConfigOption<Boolean>
     lateinit var enableTimber: ConfigOption<Boolean>
+
     //lateinit var enableTimberReplant: ConfigOption<Boolean>
     lateinit var shiftToVeinmine: ConfigOption<Boolean>
     lateinit var shiftToTimber: ConfigOption<Boolean>
@@ -58,6 +59,7 @@ object Config {
 
     fun initClient() {
         CLIENT.create { root ->
+
             outlineColor = root.addArgbColorOption("blockOutlineColor")
                 .setDefault(0.6f, 1f, 1f, 1f)
                 .addComment("Color of the block group highlight outline")
@@ -67,6 +69,7 @@ object Config {
 
     fun initCommonClient() {
         COMMON_CLIENT.create { root ->
+
             root.addCategory("breakEffects") { effects ->
                 veinBreakVolume = effects.addFloatOption("veinBreakVolume")
                     .setDefault(1f)
@@ -91,6 +94,7 @@ object Config {
                     .setDefault(false)
                     .addComment("Whether particles should appear for broken tree trunks")
                     .buildOption()
+
                 doLeafBreakParticles = effects.addBoolOption("doLeafParticles")
                     .setDefault(true)
                     .addComment("Whether particles should appear for broken leaves")
@@ -101,10 +105,12 @@ object Config {
 
     fun initCommonServer() {
         COMMON_SERVER.create { root ->
+
             enableVeinminer = root.addBoolOption("enableVeinminer")
                 .setDefault(true)
                 .addComment("Enables veinmining")
                 .buildOption()
+
             enableTimber = root.addBoolOption("enableTimber")
                 .setDefault(true)
                 .addComment("Enables Timber (Tree chop)")
@@ -121,6 +127,7 @@ object Config {
                     .setDefault(true)
                     .addComment("Whether pressing shift is required to veinmine")
                     .buildOption()
+
                 veinminerTools = veinminer.addHolderSetOption<Item>("allowedTools", BuiltInRegistries.ITEM)
                     .addDefault(ItemTags.PICKAXES)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
@@ -137,7 +144,7 @@ object Config {
                     .addComment("Blocks that can be veinmined")
                     .buildOption()
 
-                veinDropSpot = veinminer.addEnumOption<DropPlacements>("dropsPlacement", DropPlacements::class.java)
+                veinDropSpot = veinminer.addEnumOption("dropsPlacement", DropPlacements::class.java)
                     .setDefault(DropPlacements.ORIGIN_POS)
                     .addComment("Where the block drops are all placed")
                     .buildOption()
@@ -149,10 +156,12 @@ object Config {
             }
 
             root.addCategory("timber") { timber ->
+
                 shiftToTimber = timber.addBoolOption("requireShift")
                     .setDefault(false)
                     .addComment("Whether pressing shift is required to timber")
                     .buildOption()
+
                 timberTools = timber.addHolderSetOption<Item>("allowedTools", BuiltInRegistries.ITEM)
                     .addDefault(ItemTags.AXES)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
@@ -187,6 +196,7 @@ object Config {
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
                     .addComment("Maximum tree trunk size")
                     .buildOption()
+
                 doNetherTreeTimber = timber.addBoolOption("doSpecialTreeTimber")
                     .setDefault(false)
                     .addComment("Whether Timber also affects Nether trees")
@@ -195,10 +205,12 @@ object Config {
             }
 
             root.addCategory("leaves") { leaves ->
-                leavesDropSpot = leaves.addEnumOption<DropPlacements>("dropsPlacement", DropPlacements::class.java)
+
+                leavesDropSpot = leaves.addEnumOption("dropsPlacement", DropPlacements::class.java)
                     .setDefault(DropPlacements.WHERE_BROKEN)
                     .addComment("Where the leaf drops are all placed")
                     .buildOption()
+
                 maxLeavesSize = leaves.addIntOption("maxLeavesSize")
                     .setDefault(256)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
@@ -214,6 +226,7 @@ object Config {
                     .setDefault(false)
                     .addComment("Whether breaking leaves damages the tool")
                     .buildOption()
+
                 doLeafDrops = leaves.addBoolOption("doLeafDrops")
                     .setDefault(true)
                     .addComment("Whether broken leaves drop their items")

@@ -7,6 +7,7 @@ import net.justmili.mcl.v1.common.util.Maths;
 import net.justmili.vnt.config.Config;
 import net.justmili.vnt.content.mechanics.logic.Timber;
 import net.justmili.vnt.core.util.TreeUtil;
+import net.justmili.vnt.core.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -34,7 +35,7 @@ public class TimberOutline {
         if (player == null || level == null) return null;
 
         var state = level.getBlockState(pos);
-        if (!Timber.isTrunkVisible(player, state) || !Timber.isShiftRequired(player)) return null;
+        if (!Timber.isTrunkVisible(player, state) || !Util.isShiftRequired(player, Config.shiftToTimber)) return null;
 
         if (state.getBlock() != blockCache) {
             blockCache = state.getBlock();

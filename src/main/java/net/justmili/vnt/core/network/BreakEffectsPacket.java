@@ -12,9 +12,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
-    //? if >= 1.20.5 {
+//? if >= 1.20.5 {
 /*import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
- *///?}
+*///?}
 
 // Tells every client with the mod installed to play block break effects using client's config instead of server defaults.
 // Broken blocks are carried all at once. Positions are sent as offsets from first, and states though a palette

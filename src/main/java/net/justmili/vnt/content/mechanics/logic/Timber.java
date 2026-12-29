@@ -5,7 +5,6 @@ import net.justmili.vnt.config.*;
 import net.justmili.vnt.core.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -28,15 +27,11 @@ public class Timber {
     }
 
     public static boolean isTrunkVisible(Player player, BlockState state) {
-        return Config.enableTimber.get() && !player.isCreative() && TreeUtil.isAllowedTrunk(state) && (Config.doNetherTreeTimber.get() || !TreeUtil.isSpecialTrunk(state)) && tools.contains(BuiltInRegistries.ITEM.wrapAsHolder(player.getMainHandItem().getItem()));
-    }
-
-    public static boolean isShiftRequired(Player player) {
-        return Config.shiftToTimber.get() == player.isShiftKeyDown();
+        return Config.enableTimber.get() && !player.isCreative() && TreeUtil.isAllowedTrunk(state) && (Config.doNetherTreeTimber.get() || !TreeUtil.isSpecialTrunk(state)) && tools.contains(Util.getHolder(player.getMainHandItem().getItem()));
     }
 
     public static void chopDownTree(ServerLevel level, ServerPlayer player, BlockState oldState, BlockState newState, BlockPos pos, boolean wasDestroyed) {
-        if (!wasDestroyed || !(isTrunkVisible(player, oldState) && isShiftRequired(player))) return;
+        if (!wasDestroyed || !(isTrunkVisible(player, oldState) && Util.isShiftRequired(player, Config.shiftToTimber))) return;
 
         boolean nether = TreeUtil.isSpecialTrunk(oldState);
         var logs = SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, pos, TreeUtil.isSameLogKind(oldState), TRUNK_RADIUS, TRUNK_SIZE);

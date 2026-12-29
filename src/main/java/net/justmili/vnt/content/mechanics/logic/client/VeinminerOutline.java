@@ -4,6 +4,7 @@ import net.justmili.mcl.v1.client.rendering.util.BlockGroupOutlineRenderer;
 import net.justmili.mcl.v1.client.util.GameUtil;
 import net.justmili.vnt.config.Config;
 import net.justmili.vnt.content.mechanics.logic.Veinminer;
+import net.justmili.vnt.core.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,7 +28,7 @@ public class VeinminerOutline {
         if (player == null || level == null) return null;
 
         var state = level.getBlockState(pos);
-        if (!Veinminer.isVeinVisible(player, state) || !Veinminer.isShiftRequired(player)) return null;
+        if (!Veinminer.isVeinVisible(player, state) || !Util.isShiftRequired(player, Config.shiftToVeinmine)) return null;
 
         if (state.getBlock() != blockCache) {
             blockCache = state.getBlock();
