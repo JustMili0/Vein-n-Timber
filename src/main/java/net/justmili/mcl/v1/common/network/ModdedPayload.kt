@@ -1,11 +1,11 @@
 package net.justmili.mcl.v1.common.network
 
 import net.minecraft.network.FriendlyByteBuf
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 
-/*? if >= 1.20.5 {*//*import net.minecraft.network.protocol.common.custom.CustomPacketPayload*//*?}*/
+/*? if >= 1.20.5 {*/import net.minecraft.network.protocol.common.custom.CustomPacketPayload/*?}*/
 
-interface ModdedPayload/*? if >= 1.20.5 {*/ /*: CustomPacketPayload*//*?}*/ {
-    fun id(): ResourceLocation
+interface ModdedPayload/*? if >= 1.20.5 {*/ : CustomPacketPayload/*?}*/ {
+    fun id(): Identifier
     fun write(buf: FriendlyByteBuf)
 }

@@ -2,7 +2,7 @@ package net.justmili.mcl.v1.common.configlib
 
 import net.justmili.mcl.v1.common.configlib.options.ConfigOption
 import net.justmili.mcl.v1.common.util.Platform
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.nio.file.Path
@@ -15,7 +15,7 @@ internal object MConfigLogger {
     fun encodeFail(option: ConfigOption<*>, reason: String) = dev("Could not encode option '{}' of '{}': {}", option.key, getName(option.path), reason)
     fun invalidValue(option: ConfigOption<*>, key: String? = option.key) = LOGGER.warn("Invalid value for option '{}' in '{}'", key, getName(option.path))
     fun missingHolder(option: ConfigOption<*>, type: String, id: String) = dev("Missing {} '{}' for option '{}' of '{}'", type, id, option.key, getName(option.path))
-    fun syncFail(id: ResourceLocation, reason: String?) = LOGGER.error("Could not synchronize config '{}': {}", id, reason)
+    fun syncFail(id: Identifier, reason: String?) = LOGGER.error("Could not synchronize config '{}': {}", id, reason)
     fun pathInUse(path: Path) = dev("File name '{}' already in use by a different file. They will overwrite eachother.", getName(path))
 
     private fun dev(message: String, vararg arguments: Any?) = if (IS_DEBUG) LOGGER.warn(message, *arguments) else {}

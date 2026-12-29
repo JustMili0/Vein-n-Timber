@@ -1,9 +1,9 @@
-accessWidener v2 named
+accessWidener v2 official
 
 #? if >= 1.20.2 {
-#accessible field net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket MAX_PAYLOAD_SIZE I
+accessible field net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket MAX_PAYLOAD_SIZE I
 #?} else {
-accessible field net/minecraft/network/protocol/game/ClientboundCustomPayloadPacket MAX_PAYLOAD_SIZE I
+#accessible field net/minecraft/network/protocol/game/ClientboundCustomPayloadPacket MAX_PAYLOAD_SIZE I
 #?}
 
 accessible method net/minecraft/client/renderer/LevelRenderer renderShape (Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/phys/shapes/VoxelShape;DDDFFFF)V

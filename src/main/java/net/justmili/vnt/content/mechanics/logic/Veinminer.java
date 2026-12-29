@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.function.Predicate;
 
-import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*/v1/*?} else {*//*v2*//*?}*/.ConventionalBlockTags;
+import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*//*v1*//*?} else {*/v2/*?}*/.ConventionalBlockTags;
 
 public class Veinminer {
     public static int SIZE = Config.maxVeinSize.get();

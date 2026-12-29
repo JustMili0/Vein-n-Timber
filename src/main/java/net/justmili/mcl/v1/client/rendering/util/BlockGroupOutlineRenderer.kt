@@ -12,12 +12,12 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.shapes.*
 import java.util.function.Predicate
 
-import net.fabricmc.fabric.api.client.rendering.v1./*? if >= 26.1 {*//*level.LevelRenderContext*//*?} elif >= 1.21.11 {*//*world.*//*?}*//*? if < 26.1 {*/WorldRenderContext as LevelRenderContext/*?}*/
-import /*? if < 1.21.11 {*/net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext.BlockOutlineContext as /*?} else {*//*net.minecraft.client.renderer.state.*//*?}*//*? if >= 26.1 {*//*level.*//*?}*/BlockOutlineRenderState
-import /*? if >= 26.2 {*//*net.minecraft.client.renderer.rendertype.RenderType*//*?} else {*/com.mojang.blaze3d.vertex.VertexConsumer/*?}*/
-import net.minecraft.client.renderer./*? if < 1.21.11 {*/LevelRenderer as ShapeRenderer/*?} elif < 26.2 {*//*ShapeRenderer*//*?} else {*//*SubmitNodeCollector*//*?}*/
-import net.minecraft.client.renderer./*? if >= 1.21.11 {*//*rendertype.RenderTypes*//*?} else {*/RenderType as RenderTypes/*?}*/
-import net.minecraft./*? if >= 1.21.11 {*//*util.ARGB*//*?} else {*/world.phys.Vec3/*?}*/
+import net.fabricmc.fabric.api.client.rendering.v1./*? if >= 26.1 {*/level.LevelRenderContext/*?} elif >= 1.21.11 {*//*world.*//*?}*//*? if < 26.1 {*//*WorldRenderContext as LevelRenderContext*//*?}*/
+import /*? if < 1.21.11 {*//*net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext.BlockOutlineContext as *//*?} else {*/net.minecraft.client.renderer.state./*?}*//*? if >= 26.1 {*/level./*?}*/BlockOutlineRenderState
+import /*? if >= 26.2 {*/net.minecraft.client.renderer.rendertype.RenderType/*?} else {*//*com.mojang.blaze3d.vertex.VertexConsumer*//*?}*/
+import net.minecraft.client.renderer./*? if < 1.21.11 {*//*LevelRenderer as ShapeRenderer*//*?} elif < 26.2 {*//*ShapeRenderer*//*?} else {*/SubmitNodeCollector/*?}*/
+import net.minecraft.client.renderer./*? if >= 1.21.11 {*/rendertype.RenderTypes/*?} else {*//*RenderType as RenderTypes*//*?}*/
+import net.minecraft./*? if >= 1.21.11 {*/util.ARGB/*?} else {*//*world.phys.Vec3*//*?}*/
 
 @Environment(EnvType.CLIENT)
 class BlockGroupOutlineRenderer(private var stateTest: Predicate<BlockState>, private var a: Float, private var r: Float, private var g: Float, private var b: Float, private var maxRadius: Int, private var maxSize: Int, private var shouldRenderOriginal: Boolean) {
@@ -33,15 +33,15 @@ class BlockGroupOutlineRenderer(private var stateTest: Predicate<BlockState>, pr
         val level = GameUtil.level
         if (level == null || player == null) return true
 
-        val pos = outline./*? if >= 1.21.11 {*//*pos*//*?} else {*/blockPos/*?}*/()
-        val pose = context./*? if >= 26.1 {*//*poseStack*//*?} elif >= 1.21.11 {*//*matrices*//*?} else {*/matrixStack/*?}*/()
-        val camera = /*? if < 1.21.11 {*/Vec3(outline.cameraX(), outline.cameraY(), outline.cameraZ())/*?} else {*//*context.*//*?}*//*? if >= 26.1 {*//*levelState*//*?} elif >= 1.21.11 {*//*worldState*//*?}*//*? if >= 1.21.11 {*//*().cameraRenderState.pos*//*?}*/
-        val source = context./*? if >= 26.2 {*//*submitNodeCollector*//*?} elif >= 26.1 {*//*bufferSource*//*?} else {*/consumers/*?}*/()
-        /*? if < 1.21.11 {*/if (pose == null || source == null) return true/*?}*/
-        val lines = /*? if < 26.2 {*/source.getBuffer(/*?}*/RenderTypes.lines()/*? if < 26.2 {*/)/*?}*/
+        val pos = outline./*? if >= 1.21.11 {*/pos/*?} else {*//*blockPos*//*?}*/()
+        val pose = context./*? if >= 26.1 {*/poseStack/*?} elif >= 1.21.11 {*//*matrices*//*?} else {*//*matrixStack*//*?}*/()
+        val camera = /*? if < 1.21.11 {*//*Vec3(outline.cameraX(), outline.cameraY(), outline.cameraZ())*//*?} else {*/context./*?}*//*? if >= 26.1 {*/levelState/*?} elif >= 1.21.11 {*//*worldState*//*?}*//*? if >= 1.21.11 {*/().cameraRenderState.pos/*?}*/
+        val source = context./*? if >= 26.2 {*/submitNodeCollector/*?} elif >= 26.1 {*//*bufferSource*//*?} else {*//*consumers*//*?}*/()
+        /*? if < 1.21.11 {*//*if (pose == null || source == null) return true*//*?}*/
+        val lines = /*? if < 26.2 {*//*source.getBuffer(*//*?}*/RenderTypes.lines()/*? if < 26.2 {*//*)*//*?}*/
 
         val shape = getCachedShape(level, player, pos, level.getBlockState(pos)) ?: return true // single block, vanilla outline is fine
-        renderVoxelShape(pose, lines, /*? if >= 26.2 {*//*source, *//*?}*/shape, -camera.x, -camera.y, -camera.z)
+        renderVoxelShape(pose, lines, /*? if >= 26.2 {*/source, /*?}*/shape, -camera.x, -camera.y, -camera.z)
         return shouldRenderOriginal
     }
 
@@ -73,20 +73,20 @@ class BlockGroupOutlineRenderer(private var stateTest: Predicate<BlockState>, pr
     }
 
     // Draw group outlines
-    private fun renderVoxelShape(pose: PoseStack, lines: /*? if < 26.2 {*/VertexConsumer/*?} else {*//*RenderType*//*?}*/, /*? if >= 26.2 {*//*collector: SubmitNodeCollector, *//*?}*/shape: VoxelShape, cameraX: Double, cameraY: Double, cameraZ: Double) {
+    private fun renderVoxelShape(pose: PoseStack, lines: /*? if < 26.2 {*//*VertexConsumer*//*?} else {*/RenderType/*?}*/, /*? if >= 26.2 {*/collector: SubmitNodeCollector, /*?}*/shape: VoxelShape, cameraX: Double, cameraY: Double, cameraZ: Double) {
         //? if >= 1.21.11 {
-        /*val color = ARGB.colorFromFloat(a, r, g, b)
+        val color = ARGB.colorFromFloat(a, r, g, b)
         val lineWidth = GameUtil.window.appropriateLineWidth
-        *///?}
+        //?}
 
         //? if < 26.2 {
-        ShapeRenderer.renderShape(pose, lines, shape, cameraX, cameraY, cameraZ, /*? if < 1.21.11 {*/r, g, b, a/*?} else {*//*color, lineWidth*//*?}*/)
-        //?} else {
-        /*pose.pushPose()
+        /*ShapeRenderer.renderShape(pose, lines, shape, cameraX, cameraY, cameraZ, /*? if < 1.21.11 {*//*r, g, b, a*//*?} else {*/color, lineWidth/*?}*/)
+        *///?} else {
+        pose.pushPose()
         pose.translate(cameraX, cameraY, cameraZ)
         collector.submitShapeOutline(pose, shape, lines, color, lineWidth, false)
         pose.popPose()
-        *///?}
+        //?}
     }
 
     fun setColor(a: Float, r: Float, g: Float, b: Float): BlockGroupOutlineRenderer {

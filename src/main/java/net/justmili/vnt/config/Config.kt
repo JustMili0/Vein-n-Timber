@@ -5,13 +5,14 @@ import net.justmili.mcl.v1.common.configlib.options.*
 import net.justmili.vnt.VeinAndTimber
 import net.justmili.vnt.content.mechanics.logic.DropPlacements
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.server.MinecraftServer
 import net.minecraft.tags.BlockTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 
-import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*/v1/*?} else {*//*v2*//*?}*/.ConventionalBlockTags
-import net.minecraft.server.MinecraftServer
+import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*//*v1*//*?} else {*/v2/*?}*/.ConventionalBlockTags
+/*? if >= 26.2 {*/import net.minecraft.tags.BlockItemTags/*?}*/
 
 object Config {
     val CLIENT: MConfigBuilder = getBuilder(ConfigTypes.CLIENT)
@@ -128,17 +129,23 @@ object Config {
                     .addComment("Whether pressing shift is required to veinmine")
                     .buildOption()
 
-                veinminerTools = veinminer.addHolderSetOption<Item>("allowedTools", BuiltInRegistries.ITEM)
+                veinminerTools = veinminer.addHolderSetOption("allowedTools", BuiltInRegistries.ITEM)
                     .addDefault(ItemTags.PICKAXES)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
                     .addComment("Tools usable for veinmining")
                     .buildOption()
 
-                veinminerBlocks = veinminer.addHolderSetOption<Block>("allowedBlocks", BuiltInRegistries.BLOCK)
-                    .addDefault(
-                        ConventionalBlockTags.ORES, ConventionalBlockTags.QUARTZ_ORES,
-                        BlockTags.COAL_ORES, BlockTags.COPPER_ORES, BlockTags.GOLD_ORES, BlockTags.IRON_ORES,
-                        BlockTags.REDSTONE_ORES, BlockTags.LAPIS_ORES, BlockTags.EMERALD_ORES, BlockTags.DIAMOND_ORES
+                veinminerBlocks = veinminer.addHolderSetOption("allowedBlocks", BuiltInRegistries.BLOCK)
+                    .addDefault(ConventionalBlockTags.ORES, ConventionalBlockTags.QUARTZ_ORES,
+                        /*? if >= 26.3 {*//*BlockTags.ORES*//*?}*/
+                        BlockTags.COPPER_ORES,
+                        BlockTags.GOLD_ORES,
+                        BlockTags.IRON_ORES,
+                        /*? if < 26.2 {*//*BlockTags*//*?} else {*/BlockItemTags/*?}*/.COAL_ORES/*? if >= 26.2 {*/.block()/*?}*/,
+                        /*? if < 26.2 {*//*BlockTags*//*?} else {*/BlockItemTags/*?}*/.REDSTONE_ORES/*? if >= 26.2 {*/.block()/*?}*/,
+                        /*? if < 26.2 {*//*BlockTags*//*?} else {*/BlockItemTags/*?}*/.LAPIS_ORES/*? if >= 26.2 {*/.block()/*?}*/,
+                        /*? if < 26.2 {*//*BlockTags*//*?} else {*/BlockItemTags/*?}*/.EMERALD_ORES/*? if >= 26.2 {*/.block()/*?}*/,
+                        /*? if < 26.2 {*//*BlockTags*//*?} else {*/BlockItemTags/*?}*/.DIAMOND_ORES/*? if >= 26.2 {*/.block()/*?}*/
                     )
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
                     .addComment("Blocks that can be veinmined")
@@ -162,31 +169,31 @@ object Config {
                     .addComment("Whether pressing shift is required to timber")
                     .buildOption()
 
-                timberTools = timber.addHolderSetOption<Item>("allowedTools", BuiltInRegistries.ITEM)
+                timberTools = timber.addHolderSetOption("allowedTools", BuiltInRegistries.ITEM)
                     .addDefault(ItemTags.AXES)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
                     .addComment("Tools that can be used to timber")
                     .buildOption()
 
-                timberTrunkBlocks = timber.addHolderSetOption<Block>("allowedTrunkBlocks", BuiltInRegistries.BLOCK)
+                timberTrunkBlocks = timber.addHolderSetOption("allowedTrunkBlocks", BuiltInRegistries.BLOCK)
                     .addDefault(BlockTags.LOGS)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
                     .addComment("Blocks that can be chopped down as tree trunks")
                     .buildOption()
 
-                timberRegularLeafBlocks = timber.addHolderSetOption<Block>("allowedLeafBlocks", BuiltInRegistries.BLOCK)
+                timberRegularLeafBlocks = timber.addHolderSetOption("allowedLeafBlocks", BuiltInRegistries.BLOCK)
                     .addDefault(BlockTags.LEAVES)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
                     .addComment("Blocks that can be broken as leaves of regular trees")
                     .buildOption()
 
-                timberSpecialLeafBlocks = timber.addHolderSetOption<Block>("allowedSpecialLeafBlocks", BuiltInRegistries.BLOCK)
+                timberSpecialLeafBlocks = timber.addHolderSetOption("allowedSpecialLeafBlocks", BuiltInRegistries.BLOCK)
                     .addDefault(BlockTags.WART_BLOCKS)
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
                     .addComment("Blocks that can be broken as leaves of Nether trees")
                     .buildOption()
 
-                trunkDropSpot = timber.addEnumOption<DropPlacements>("dropsPlacement", DropPlacements::class.java)
+                trunkDropSpot = timber.addEnumOption("dropsPlacement", DropPlacements::class.java)
                     .setDefault(DropPlacements.ORIGIN_XZ)
                     .addComment("Where the trunk blocks' drops are all placed")
                     .buildOption()

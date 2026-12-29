@@ -112,7 +112,7 @@ public class BlockBreaking {
                 if (packet != null) {
                     player.connection.send(packet);
                 } else {
-                    level.sendParticles(player, particle, false, /*? if >= 1.21.4 {*//*false, *//*?}*/x, y, z, 20, 0.3, 0.3, 0.3, 0.05);
+                    level.sendParticles(player, particle, false, /*? if >= 1.21.4 {*/false, /*?}*/x, y, z, 20, 0.3, 0.3, 0.3, 0.05);
                 }
             }
         }

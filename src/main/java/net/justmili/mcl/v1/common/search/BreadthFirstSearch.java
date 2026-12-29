@@ -20,10 +20,10 @@ public class BreadthFirstSearch implements SearchAlgorithm {
                 queue.accept(next.immutable());
             }
         }, current -> {
-            if (current.equals(origin)) return true;
-            if (!stateMatch.test(level.getBlockState(current))) return false;
+            if (current.equals(origin)) return /*? if < 1.21.11 {*//*true*//*?} else {*/BlockPos.TraversalNodeStatus.ACCEPT/*?}*/;
+            if (!stateMatch.test(level.getBlockState(current))) return /*? if < 1.21.11 {*//*true*//*?} else {*/BlockPos.TraversalNodeStatus.SKIP/*?}*/;
             found.add(current);
-            return true;
+            return /*? if < 1.21.11 {*//*true*//*?} else {*/BlockPos.TraversalNodeStatus.ACCEPT/*?}*/;
         });
         return found;
     }
