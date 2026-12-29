@@ -11,8 +11,8 @@ import net.minecraft.tags.ItemTags
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 
-import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*//*v1*//*?} else {*/v2/*?}*/.ConventionalBlockTags
-/*? if >= 26.2 {*/import net.minecraft.tags.BlockItemTags/*?}*/
+import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*/v1/*?} else {*//*v2*//*?}*/.ConventionalBlockTags
+/*? if >= 26.2 {*//*import net.minecraft.tags.BlockItemTags*//*?}*/
 
 object Config {
     val CLIENT: MConfigBuilder = getBuilder(ConfigTypes.CLIENT)
@@ -138,14 +138,14 @@ object Config {
                 veinminerBlocks = veinminer.addHolderSetOption("allowedBlocks", BuiltInRegistries.BLOCK)
                     .addDefault(ConventionalBlockTags.ORES, ConventionalBlockTags.QUARTZ_ORES,
                         /*? if >= 26.3 {*//*BlockTags.ORES*//*?}*/
-                        BlockTags.COPPER_ORES,
+                        /*? if < 26.3 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.COPPER_ORES/*? if >= 26.3 {*//*.block()*//*?}*/,
                         BlockTags.GOLD_ORES,
                         BlockTags.IRON_ORES,
-                        /*? if < 26.2 {*//*BlockTags*//*?} else {*/BlockItemTags/*?}*/.COAL_ORES/*? if >= 26.2 {*/.block()/*?}*/,
-                        /*? if < 26.2 {*//*BlockTags*//*?} else {*/BlockItemTags/*?}*/.REDSTONE_ORES/*? if >= 26.2 {*/.block()/*?}*/,
-                        /*? if < 26.2 {*//*BlockTags*//*?} else {*/BlockItemTags/*?}*/.LAPIS_ORES/*? if >= 26.2 {*/.block()/*?}*/,
-                        /*? if < 26.2 {*//*BlockTags*//*?} else {*/BlockItemTags/*?}*/.EMERALD_ORES/*? if >= 26.2 {*/.block()/*?}*/,
-                        /*? if < 26.2 {*//*BlockTags*//*?} else {*/BlockItemTags/*?}*/.DIAMOND_ORES/*? if >= 26.2 {*/.block()/*?}*/
+                        /*? if < 26.2 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.COAL_ORES/*? if >= 26.2 {*//*.block()*//*?}*/,
+                        /*? if < 26.2 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.REDSTONE_ORES/*? if >= 26.2 {*//*.block()*//*?}*/,
+                        /*? if < 26.2 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.LAPIS_ORES/*? if >= 26.2 {*//*.block()*//*?}*/,
+                        /*? if < 26.2 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.EMERALD_ORES/*? if >= 26.2 {*//*.block()*//*?}*/,
+                        /*? if < 26.2 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.DIAMOND_ORES/*? if >= 26.2 {*//*.block()*//*?}*/
                     )
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
                     .addComment("Blocks that can be veinmined")

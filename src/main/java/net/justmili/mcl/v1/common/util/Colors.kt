@@ -3,10 +3,10 @@ package net.justmili.mcl.v1.common.util
 import java.awt.Color
 
 //? if >= 1.21.2 {
-import net.minecraft.util.ARGB
-//?} else {
-/*import net.minecraft.util.FastColor.ARGB32 as ARGB
-*///?}
+/*import net.minecraft.util.ARGB
+*///?} else {
+import net.minecraft.util.FastColor.ARGB32 as ARGB
+//?}
 
 object Colors {
 

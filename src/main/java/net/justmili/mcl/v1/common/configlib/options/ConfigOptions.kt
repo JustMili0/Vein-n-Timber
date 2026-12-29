@@ -88,7 +88,7 @@ open class ListConfigOption<E : Any>(key: String, default: List<E>, codec: Codec
 class HolderSetConfigOption<E : Any>(key: String, default: List<TagOrElementLocation>, codec: Codec<List<TagOrElementLocation>>, limit: OptionBounds<List<TagOrElementLocation>>?, flagId: Int, loader: MConfigLoader, private val registry: Registry<E>) :
     ListConfigOption<TagOrElementLocation>(key, default, codec, limit, flagId, loader, true) {
     fun getHolderSet(): HolderSet<E> {
-        val getter: HolderGetter<E> = /*? if >= 1.21.11 {*/registry/*?} else {*//*registry.asLookup()*//*?}*/
+        val getter: HolderGetter<E> = /*? if >= 1.21.11 {*//*registry*//*?} else {*/registry.asLookup()/*?}*/
         val entries = get()
 
         // For entries with only a single tag return its own set instead of copying it

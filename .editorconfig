@@ -35,7 +35,7 @@ ij_glsl_spaces_within_brackets = false
 ij_glsl_spaces_within_parentheses = false
 
 [*.java]
-max_line_length = 255
+max_line_length = 512
 ij_continuation_indent_size = 4
 ij_wrap_on_typing = true
 ij_java_align_consecutive_assignments = false
@@ -628,7 +628,7 @@ ij_html_space_inside_empty_tag = false
 ij_html_text_wrap = normal
 
 [{*.kt,*.kts}]
-max_line_length = 255
+max_line_length = 512
 ij_continuation_indent_size = 4
 ij_wrap_on_typing = true
 ij_kotlin_align_in_columns_case_branch = false

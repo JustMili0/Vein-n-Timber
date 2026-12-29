@@ -6,7 +6,7 @@ import net.justmili.mcl.v1.common.util.ModUtil;
 import net.justmili.vnt.config.Config;
 import net.justmili.vnt.core.registries.EventRegistry;
 import net.justmili.vnt.core.registries.PacketRegistry;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,7 +25,7 @@ public class VeinAndTimber implements ModInitializer {
         EventRegistry.INSTANCE.init();
     }
 
-    public static Identifier asId(String path) {
+    public static ResourceLocation asId(String path) {
         return IdUtil.asIdOf(ID, path);
     }
 }

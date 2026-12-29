@@ -9,12 +9,12 @@ import net.justmili.vnt.VeinAndTimber;
 import net.justmili.vnt.content.mechanics.logic.BreakEffectType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 //? if >= 1.20.5 {
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-//?}
+/*import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+*///?}
 
 // Tells every client with the mod installed to play block break effects using client's config instead of server defaults.
 // Broken blocks are carried all at once. Positions are sent as offsets from first, and states though a palette
@@ -99,10 +99,10 @@ public record BreakEffectsPacket(BreakEffectType effectType, int[] stateIds, lon
         }
     }
 
-    /*? if >= 1.20.5 {*/@Override public @NotNull CustomPacketPayload.Type<BreakEffectsPacket> type() { return CHANNEL.type; }/*?}*/
+    /*? if >= 1.20.5 {*//*@Override public @NotNull CustomPacketPayload.Type<BreakEffectsPacket> type() { return CHANNEL.type; }*//*?}*/
 
     @Override
-    public @NotNull Identifier id() {
+    public @NotNull ResourceLocation id() {
         return CHANNEL.id;
     }
 }

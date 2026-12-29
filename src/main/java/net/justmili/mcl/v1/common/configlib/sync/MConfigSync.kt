@@ -14,13 +14,13 @@ import net.justmili.mcl.v1.common.configlib.codecs.ConfigCodec
 import net.justmili.mcl.v1.common.configlib.items.CategoryItem
 import net.justmili.mcl.v1.common.events.MConfigEvents
 import net.justmili.mcl.v1.common.network.util.NetUtil
-import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import java.util.concurrent.CopyOnWriteArrayList
 
-import net.minecraft.network.protocol./*? if >= 1.20.5 {*/common/*?} else {*//*game*//*?}*/.ClientboundCustomPayloadPacket
+import net.minecraft.network.protocol./*? if >= 1.20.5 {*//*common*//*?} else {*/game/*?}*/.ClientboundCustomPayloadPacket
 
-class MConfigSync(val id: Identifier, private val root: CategoryItem, private val lock: Any) {
+class MConfigSync(val id: ResourceLocation, private val root: CategoryItem, private val lock: Any) {
     private var sent: String? = null
 
     init {

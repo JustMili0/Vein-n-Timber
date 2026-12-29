@@ -26,8 +26,8 @@ public class ClientEventRegistry {
         });
 
         // Outline rendering
-        BlockOutlineRenderEvent./*? if < 1.21.11 {*//*RENDER_POST*//*?} else {*/RENDER_PRE/*?}*/.register((context, outline) -> {
-            var pos = outline./*? if >= 1.21.11 {*/pos()/*?} else {*//*blockPos()*//*?}*/;
+        BlockOutlineRenderEvent./*? if < 1.21.11 {*/RENDER_POST/*?} else {*//*RENDER_PRE*//*?}*/.register((context, outline) -> {
+            var pos = outline./*? if >= 1.21.11 {*//*pos()*//*?} else {*/blockPos()/*?}*/;
             var renderer = VeinminerOutline.getRenderer(pos);
             if (renderer == null) renderer = TimberOutline.getRenderer(pos);
             return renderer == null || renderer.render(context, outline);
