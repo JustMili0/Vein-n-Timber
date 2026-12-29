@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
+/*? if >= 26.2 {*//*import net.minecraft.tags.BlockItemTags;*//*?}*/
+
 public class TreeUtil {
     private static HolderSet<Block> trunkBlocks = HolderSet.direct();
     private static HolderSet<Block> regularLeafBlocks = HolderSet.direct();
@@ -41,7 +43,7 @@ public class TreeUtil {
     }
 
     public static boolean isSpecialTrunk(BlockState state) {
-        return state.is(BlockTags.CRIMSON_STEMS) || state.is(BlockTags.WARPED_STEMS);
+        return state.is(/*? if < 26.2 {*/BlockTags.CRIMSON_STEMS/*?} else {*//*BlockItemTags.CRIMSON_STEMS.block()*//*?}*/) || state.is(/*? if < 26.2 {*/BlockTags.WARPED_STEMS/*?} else {*//*BlockItemTags.WARPED_STEMS.block()*//*?}*/);
     }
 
     // Matches logs of the same kind as log, so special and regular trees don't mix when touching

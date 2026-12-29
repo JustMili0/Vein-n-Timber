@@ -32,8 +32,9 @@ public class BreakEffectsPlayer {
                 // LevelEvent constant name changed in 26.3 so it's just better to use the numerical value
                 level.levelEvent(2001, pos, stateIds[index]);
             } else if (sounds) {
-                var sound = state.getSoundType();
-                level.playLocalSound(pos, sound.getBreakSound(), SoundSource.BLOCKS, Sounds.getBlockVol(sound), Sounds.getBlockPch(sound), false);
+                var sound = Sounds.of(state, level);
+                var breakSound = Sounds.getBreakSound(sound);
+                if (breakSound != null) level.playLocalSound(pos, breakSound.value(), SoundSource.BLOCKS, Sounds.getBlockVol(sound), Sounds.getBlockPch(sound), false);
             } else {
                 level.addDestroyBlockEffect(pos, state);
             }

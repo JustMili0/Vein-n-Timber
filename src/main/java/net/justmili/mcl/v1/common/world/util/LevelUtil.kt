@@ -35,7 +35,7 @@ object LevelUtil {
         } else {
             drops.accept(Block.getDrops(state, this, pos, blockEntity, player, tool))
         }
-        state.spawnAfterBreak(this, pos, tool, experience)
+        state.spawnAfterBreak(this, pos, tool, experience/*? if >= 26.4 {*//*, player*//*?}*/)
         if (breakEffects) this.levelEvent(2001, pos, Block.getId(state))
 
         return true

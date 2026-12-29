@@ -8,17 +8,20 @@ import net.justmili.mcl.v1.common.configlib.options.ConfigOption
 
 object ConfigCodec {
 
+    /**
+     * @param asSynced decodes values as the server's synced values instead of the option's own
+     */
     @JvmStatic
     @JvmOverloads
     fun of(root: CategoryItem, asSynced: Boolean = false): Codec<CategoryItem> {
         val encoder = object : Encoder<CategoryItem> {
-            override fun <T> encode(input: CategoryItem, ops: DynamicOps<T>, prefix: T): DataResult<T> {
+            override fun <T : Any> encode(input: CategoryItem, ops: DynamicOps<T>, prefix: T): DataResult<T> {
                 return encodeCat(input, ops, prefix)
             }
         }
 
         val decoder = object : Decoder<CategoryItem> {
-            override fun <T> decode(ops: DynamicOps<T>, input: T): DataResult<Pair<CategoryItem, T>> {
+            override fun <T : Any> decode(ops: DynamicOps<T>, input: T): DataResult<Pair<CategoryItem, T>> {
                 return ops.getMap(input).map { map ->
                     decodeCat(root, ops, map, asSynced)
                     Pair.of(root, input)
@@ -29,7 +32,7 @@ object ConfigCodec {
         return Codec.of(encoder, decoder)
     }
 
-    private fun <T> encodeCat(category: CategoryItem, ops: DynamicOps<T>, prefix: T): DataResult<T> {
+    private fun <T : Any> encodeCat(category: CategoryItem, ops: DynamicOps<T>, prefix: T): DataResult<T> {
         val builder = ops.mapBuilder()
         for (item in category.children) {
             if (item is ConfigOption<*>) {
@@ -41,7 +44,7 @@ object ConfigCodec {
         return builder.build(prefix)
     }
 
-    private fun <T> decodeCat(category: CategoryItem, ops: DynamicOps<T>, map: MapLike<T>, asSynced: Boolean) {
+    private fun <T : Any> decodeCat(category: CategoryItem, ops: DynamicOps<T>, map: MapLike<T>, asSynced: Boolean) {
         for (item in category.children) {
             if (item is ConfigOption<*>) {
                 val value = map.get(item.key)

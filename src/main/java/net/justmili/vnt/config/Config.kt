@@ -137,15 +137,15 @@ object Config {
 
                 veinminerBlocks = veinminer.addHolderSetOption("allowedBlocks", BuiltInRegistries.BLOCK)
                     .addDefault(ConventionalBlockTags.ORES, ConventionalBlockTags.QUARTZ_ORES,
-                        /*? if >= 26.3 {*//*BlockTags.ORES*//*?}*/
-                        /*? if < 26.3 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.COPPER_ORES/*? if >= 26.3 {*//*.block()*//*?}*/,
+                        /*? if >= 26.3 {*//*BlockTags.ORES,*//*?}*/
+                        /*? if < 26.3 {*/BlockTags.COPPER_ORES/*?} else {*//*BlockItemTags.COPPER_ORES.block()*//*?}*/,
                         BlockTags.GOLD_ORES,
                         BlockTags.IRON_ORES,
-                        /*? if < 26.2 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.COAL_ORES/*? if >= 26.2 {*//*.block()*//*?}*/,
-                        /*? if < 26.2 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.REDSTONE_ORES/*? if >= 26.2 {*//*.block()*//*?}*/,
-                        /*? if < 26.2 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.LAPIS_ORES/*? if >= 26.2 {*//*.block()*//*?}*/,
-                        /*? if < 26.2 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.EMERALD_ORES/*? if >= 26.2 {*//*.block()*//*?}*/,
-                        /*? if < 26.2 {*/BlockTags/*?} else {*//*BlockItemTags*//*?}*/.DIAMOND_ORES/*? if >= 26.2 {*//*.block()*//*?}*/
+                        /*? if < 26.2 {*/BlockTags.COAL_ORES/*?} else {*//*BlockItemTags.COAL_ORES.block()*//*?}*/,
+                        /*? if < 26.2 {*/BlockTags.REDSTONE_ORES/*?} else {*//*BlockItemTags.REDSTONE_ORES.block()*//*?}*/,
+                        /*? if < 26.2 {*/BlockTags.LAPIS_ORES/*?} else {*//*BlockItemTags.LAPIS_ORES.block()*//*?}*/,
+                        /*? if < 26.2 {*/BlockTags.EMERALD_ORES/*?} else {*//*BlockItemTags.EMERALD_ORES.block()*//*?}*/,
+                        /*? if < 26.2 {*/BlockTags.DIAMOND_ORES/*?} else {*//*BlockItemTags.DIAMOND_ORES.block()*//*?}*/
                     )
                     .addFlags(OptionFlags.REQUIRES_DATAPACK_RELOAD)
                     .addComment("Blocks that can be veinmined")

@@ -98,13 +98,14 @@ public class BlockBreaking {
                 // LevelEvent constant name changed in 26.3 so it's just better to use the numerical value
                 packet = new ClientboundLevelEventPacket(2001, pos, stateIds[index], false);
             } else if (sounds) {
-                var sound = state.getSoundType();
-                packet = new ClientboundSoundPacket(
-                    BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound.getBreakSound()), SoundSource.BLOCKS, x, y, z,
+                var sound = Sounds.of(state, level);
+                var breakSound = Sounds.getBreakSound(sound);
+                if (breakSound != null) packet = new ClientboundSoundPacket(
+                    breakSound, SoundSource.BLOCKS, x, y, z,
                     Sounds.getBlockVol(sound), Sounds.getBlockPch(sound), level.getRandom().nextLong()
                 );
             }
-            var particle = packet == null? new BlockParticleOption(ParticleTypes.BLOCK, state) : null;
+            var particle = !sounds ? new BlockParticleOption(ParticleTypes.BLOCK, state) : null;
 
             for (var player : players) {
                 if (player.distanceToSqr(x, y, z) > rangeSqr) continue;

@@ -8,7 +8,7 @@ object ListCodec {
 
     @JvmStatic
     fun <E : Any> of(entry: Codec<E>, collapse: Boolean): Codec<List<E>> = Codec.of(entry.listOf(), object : Decoder<List<E>> {
-        override fun <T> decode(ops: DynamicOps<T>, input: T): DataResult<Pair<List<E>, T>> {
+        override fun <T : Any> decode(ops: DynamicOps<T>, input: T): DataResult<Pair<List<E>, T>> {
             val entries = ops.getList(input)
             if (!entries.result().isPresent) return entry.decode(ops, input).map { pair -> pair.mapFirst { normalize(listOf(it), collapse) } }
 

@@ -42,16 +42,16 @@ open class ConfigOption<O : Any>(val key: String, val default: O, val codec: Cod
 
     fun hasFlag(flag: OptionFlags) = (flagId and flag.id) != 0
 
-    fun <R> encode(ops: DynamicOps<R>): Optional<R> = codec.encodeStart(ops, defaultValue).resultOrPartial { error -> MConfigLogger.encodeFail(this, error) }
+    fun <R : Any> encode(ops: DynamicOps<R>): Optional<R> = codec.encodeStart(ops, defaultValue).resultOrPartial { error -> MConfigLogger.encodeFail(this, error) }
 
-    fun <R> load(ops: DynamicOps<R>, input: R): Boolean {
+    fun <R : Any> load(ops: DynamicOps<R>, input: R): Boolean {
         val decoded = codec.parse(ops, input).result().orElse(null) ?: return false
         val clamped = clamp(decoded)
         this.defaultValue = clamped
         return true
     }
 
-    fun <R> loadSynced(ops: DynamicOps<R>, input: R): Boolean {
+    fun <R : Any> loadSynced(ops: DynamicOps<R>, input: R): Boolean {
         val decoded = codec.parse(ops, input).result().orElse(null) ?: return false
         return set(decoded, true)
     }
