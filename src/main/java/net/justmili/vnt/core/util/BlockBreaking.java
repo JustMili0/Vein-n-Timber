@@ -1,6 +1,7 @@
 package net.justmili.vnt.core.util;
 
 import net.justmili.mcl.v1.common.network.util.NetUtil;
+import net.justmili.mcl.v1.common.world.util.ItemUtil;
 import net.justmili.mcl.v1.common.world.util.LevelUtil;
 import net.justmili.mcl.v1.common.world.util.Sounds;
 import net.justmili.vnt.content.mechanics.logic.BreakEffectType;
@@ -37,8 +38,11 @@ public class BlockBreaking {
         Consumer<List<ItemStack>> drops = dropPlace == DropPlacements.WHERE_BROKEN? null : stacks -> {
             var dropPos = dropPlace.posByPlace(pos, origin, player);
             for (var stack : stacks) {
-                if (dropPlace == DropPlacements.PLAYER_INV) player.getInventory().add(stack); // Leaves whatever didn't fit in the stack
-                if (!stack.isEmpty()) Block.popResource(level, dropPos, stack);
+                if (dropPlace == DropPlacements.PLAYER_INV) {
+                    ItemUtil.give(player, stack);
+                } else {
+                    Block.popResource(level, dropPos, stack);
+                }
             }
         };
         if (!LevelUtil.breakBlock(level, player, tool, oldState, newState, pos, drops, oldState.is(BlockTags.LEAVES)? Block.UPDATE_CLIENTS : Block.UPDATE_ALL, true, false, damageTool, false)) return;

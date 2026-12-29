@@ -1,6 +1,5 @@
 package net.justmili.mcl.v1.common.configlib
 
-import com.mojang.serialization.Codec
 import net.justmili.mcl.v1.common.configlib.items.CategoryItem
 import net.justmili.mcl.v1.common.configlib.items.CommentItem
 import net.justmili.mcl.v1.common.configlib.options.*
@@ -9,7 +8,6 @@ import net.minecraft.core.Registry
 import net.minecraft.server.MinecraftServer
 import java.util.function.Consumer
 
-@Suppress("unused")
 class MConfigBuilder @JvmOverloads constructor(val modId: String, val customFileName: String? = null, val configType: ConfigTypes, val fileType: FileTypes, val createSubDirectory: Boolean = false) {
     private val loader = MConfigLoader(modId, customFileName, configType, fileType, createSubDirectory)
 
@@ -40,17 +38,11 @@ class MConfigBuilder @JvmOverloads constructor(val modId: String, val customFile
         }
 
         fun addBoolOption(key: String) = BooleanOptionBuilder(loader, category, key)
-        fun addStringOption(key: String) = StringOptionBuilder(loader, category, key)
         fun addIntOption(key: String) = IntOptionBuilder(loader, category, key)
-        fun addLongOption(key: String) = LongOptionBuilder(loader, category, key)
         fun addFloatOption(key: String) = FloatOptionBuilder(loader, category, key)
-        fun addDoubleOption(key: String) = DoubleOptionBuilder(loader, category, key)
         fun <E : Enum<E>> addEnumOption(key: String, type: Class<E>) = EnumOptionBuilder(loader, category, key, type)
-        fun addRgbColorOption(key: String) = RgbOptionBuilder(loader, category, key)
         fun addArgbColorOption(key: String) = ArgbOptionBuilder(loader, category, key)
-        @JvmOverloads fun <E : Any> addListOption(key: String, codec: Codec<E>, collapse: Boolean = false) = ListOptionBuilder(loader, category, key, codec, collapse)
         fun <T : Any> addHolderSetOption(key: String, registry: Registry<T>) = HolderSetOptionBuilder(loader, category, key, registry)
-        fun <T : Any> addOption(key: String, codec: Codec<T>) = CodecOptionBuilder(loader, category, key, codec)
 
         fun build() = loader.buildOrLoad()
     }

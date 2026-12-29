@@ -20,7 +20,7 @@ public class ClientEventRegistry {
         // Config sync
         CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> refresh());
         MConfigEvents.SYNC_RECEIVED.register(synchronizer -> {
-            if (!synchronizer.getId().equals(VeinAndTimber.ID)) return;
+            if (!synchronizer.getId().getNamespace().equals(VeinAndTimber.ID)) return;
             Veinminer.refresh();
             Timber.refresh();
             refresh();

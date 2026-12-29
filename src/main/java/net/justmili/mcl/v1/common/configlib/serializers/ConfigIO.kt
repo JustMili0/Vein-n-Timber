@@ -15,8 +15,6 @@ internal interface ConfigIO {
 
     companion object {
         const val TOKEN_SLASH: String = "// "
-        const val TOKEN_POUND: String = "# "
-        const val TOKEN_KEY: String = "_c"
         const val INDENT: String = "  "
 
         fun joinComments(first: String?, second: String) = first?.let { "$it\n$second" } ?: second

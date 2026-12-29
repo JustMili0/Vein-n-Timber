@@ -1,24 +1,22 @@
 package net.justmili.mcl.v1.common.resources.util
 
+import net.minecraft.core.Registry
+import net.minecraft.core.registries.Registries
+import net.minecraft.resources.ResourceKey
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.TagKey
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import java.util.function.Predicate
 
-@Suppress("UNUSED")
 object TagUtil {
 
-    /**
-     * Creates a predicate for blocks similar to [state].
-     *
-     * A block matches if it is the same block as [state], or has a tag that [state] has from the group of [tag].
-     * The tags in a group are the ones named `<name>_<path>` or `<path>/<name>`, where `<path>` is the path of [tag].
-     *
-     * @param state block state to find similar blocks for
-     * @param tag   tag naming the group. Only its id is used, [state] does not have to be in it
-     *
-     * @return predicate that is `true` for blocks similar to [state]
-     */
+    @JvmStatic
+    fun <T : Any> create(registries: ResourceKey<out Registry<T>>, id: ResourceLocation): TagKey<T> = TagKey.create(registries, id)
+
+    @JvmStatic
+    fun block(id: ResourceLocation): TagKey<Block> = create(Registries.BLOCK, id)
+
     @JvmStatic
     fun hasSimilarBlockTags(state: BlockState, tag: TagKey<Block>): Predicate<BlockState> {
         val tagId = tag.location()

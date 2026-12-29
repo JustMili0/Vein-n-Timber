@@ -7,9 +7,9 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.player.LocalPlayer
 
-@Suppress("unused")
 @Environment(EnvType.CLIENT)
 object GameUtil {
+
     @JvmField val CLIENT: Minecraft = Minecraft.getInstance()
 
     @JvmStatic

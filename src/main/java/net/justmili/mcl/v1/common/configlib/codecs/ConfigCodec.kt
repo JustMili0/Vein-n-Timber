@@ -8,9 +8,6 @@ import net.justmili.mcl.v1.common.configlib.options.ConfigOption
 
 object ConfigCodec {
 
-    /**
-     * @param asSynced decodes values as the server's synced values instead of the option's own
-     */
     @JvmStatic
     @JvmOverloads
     fun of(root: CategoryItem, asSynced: Boolean = false): Codec<CategoryItem> {

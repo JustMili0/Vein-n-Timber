@@ -19,14 +19,6 @@ import net.minecraft.client.renderer./*? if < 1.21.11 {*/LevelRenderer as ShapeR
 import net.minecraft.client.renderer./*? if >= 1.21.11 {*//*rendertype.RenderTypes*//*?} else {*/RenderType as RenderTypes/*?}*/
 import net.minecraft./*? if >= 1.21.11 {*//*util.ARGB*//*?} else {*/world.phys.Vec3/*?}*/
 
-/**
- * Outlines a group of connected blocks matching [stateTest], including the targeted block.
- *
- * The group shape is cached per instance and refreshed every 10 ticks or when the targeted block changes.
- *
- * Call [render] in a block outline event and return its result.
- */
-@Suppress("unused")
 @Environment(EnvType.CLIENT)
 class BlockGroupOutlineRenderer(private var stateTest: Predicate<BlockState>, private var a: Float, private var r: Float, private var g: Float, private var b: Float, private var maxRadius: Int, private var maxSize: Int, private var shouldRenderOriginal: Boolean) {
     private var originCache: BlockPos? = null
@@ -36,13 +28,6 @@ class BlockGroupOutlineRenderer(private var stateTest: Predicate<BlockState>, pr
     // Constructor but uses default vanilla outline color
     constructor(stateTest: Predicate<BlockState>, maxRadius: Int, maxSize: Int, shouldRenderOriginal: Boolean) : this(stateTest, 0.4f, 0f, 0f, 0f, maxRadius, maxSize, shouldRenderOriginal)
 
-    /**
-     * Outlines the block group around the targeted block.
-     *
-     * Does nothing if the targeted block has no group.
-     *
-     * @return `false` if vanilla's outline should be canceled, `true` to keep it. Always `true` if nothing is outlined
-     */
     fun render(context: LevelRenderContext, outline: BlockOutlineRenderState): Boolean {
         val player = GameUtil.player
         val level = GameUtil.level
@@ -104,12 +89,6 @@ class BlockGroupOutlineRenderer(private var stateTest: Predicate<BlockState>, pr
         *///?}
     }
 
-    fun setStateTest(stateTest: Predicate<BlockState>): BlockGroupOutlineRenderer {
-        this.stateTest = stateTest
-        originCache = null
-        return this
-    }
-
     fun setColor(a: Float, r: Float, g: Float, b: Float): BlockGroupOutlineRenderer {
         this.a = a
         this.r = r
@@ -122,11 +101,6 @@ class BlockGroupOutlineRenderer(private var stateTest: Predicate<BlockState>, pr
         this.maxRadius = maxRadius
         this.maxSize = maxSize
         originCache = null
-        return this
-    }
-
-    fun shouldRenderOriginalOutline(shouldRenderOriginal: Boolean): BlockGroupOutlineRenderer {
-        this.shouldRenderOriginal = shouldRenderOriginal
         return this
     }
 }

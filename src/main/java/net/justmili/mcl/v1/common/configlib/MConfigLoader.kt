@@ -3,6 +3,7 @@ package net.justmili.mcl.v1.common.configlib
 import net.justmili.mcl.v1.common.configlib.items.CategoryItem
 import net.justmili.mcl.v1.common.configlib.serializers.*
 import net.justmili.mcl.v1.common.configlib.sync.MConfigSync
+import net.justmili.mcl.v1.common.resources.util.IdUtil
 import net.justmili.mcl.v1.common.util.Platform
 import net.minecraft.server.MinecraftServer
 import java.nio.file.Path
@@ -13,7 +14,7 @@ class MConfigLoader(val modId: String, val customFileName: String?, val configTy
     val path: Path
     val sync: MConfigSync?
     val root = CategoryItem("root", null)
-    private val serializer = getSerializer()
+    private val serializer = Json5IO
 
     init {
         val configDir = Platform.CONFIG_DIR
@@ -25,17 +26,15 @@ class MConfigLoader(val modId: String, val customFileName: String?, val configTy
         if (!CLAIMED_PATHS.add(path)) MConfigLogger.pathInUse(path)
 
         // The id is the same on both sides as long as both have the same mod and file name
-        this.sync = if (configType == ConfigTypes.SERVER_PRIORITY_COMMON) MConfigSync("$modId:${path.nameWithoutExtension}", root, path) else null
+        this.sync = if (configType == ConfigTypes.SERVER_PRIORITY_COMMON) MConfigSync(IdUtil.asIdOf(modId, path.nameWithoutExtension), root, path) else null
     }
 
     internal fun tryWrite(): Boolean {
-        val write = synchronized(path) { serializer.write(path, root) }
-        return write
+        return synchronized(path) { serializer.write(path, root) }
     }
 
     internal fun tryRead(): Boolean {
-        val read = synchronized(path) { serializer.read(path, root) }
-        return read
+        return synchronized(path) { serializer.read(path, root) }
     }
 
     fun reload(server: MinecraftServer?): Boolean {
@@ -56,10 +55,6 @@ class MConfigLoader(val modId: String, val customFileName: String?, val configTy
         } else {
             tryWrite()
         }
-    }
-
-    private fun getSerializer(): ConfigIO {
-        return Json5IO
     }
 
     private fun getPath(directory: Path, fileName: String, suffix: String, extension: String, usesSuffix: Boolean): Path {

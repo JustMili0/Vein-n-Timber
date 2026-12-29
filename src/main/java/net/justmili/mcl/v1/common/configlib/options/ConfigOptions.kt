@@ -8,20 +8,16 @@ import net.justmili.mcl.v1.common.configlib.items.ConfigItem
 import net.justmili.mcl.v1.common.datafixer.codec.ListCodec
 import net.minecraft.core.*
 import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.TagKey
 import net.minecraft.util.ExtraCodecs.TagOrElementLocation
 import java.awt.Color
 import java.nio.file.Path
 import java.util.*
 
-@Suppress("unused")
-open class ConfigOption<O : Any>(val key: String, val default: O, val codec: Codec<O>, val limit: OptionBounds<O>?, val flagId: Int, private val isText: Boolean, private val loader: MConfigLoader) : ConfigItem {
+open class ConfigOption<O : Any>(val key: String, val default: O, val codec: Codec<O>, val limit: OptionBounds<O>?, val flagId: Int, private val loader: MConfigLoader) : ConfigItem {
     @Volatile protected var defaultValue: O = default
     @Volatile protected var syncedValue: O? = null
-    var attachedImage: ResourceLocation? = null
     var comment: String? = null
-    var oldKey: String? = null
     val path: Path get() = loader.path
     val bounds: String? get() = limit?.info()
 
@@ -39,8 +35,6 @@ open class ConfigOption<O : Any>(val key: String, val default: O, val codec: Cod
         loader.tryWrite()
         return true
     }
-
-    fun isSynced() = syncedValue != null
 
     fun clearSynced() {
         this.syncedValue = null
@@ -62,8 +56,6 @@ open class ConfigOption<O : Any>(val key: String, val default: O, val codec: Cod
         return set(decoded, true)
     }
 
-    fun toText() = textOf(defaultValue)
-
     fun textOf(value: O): String {
         val element = codec.encodeStart(JsonOps.INSTANCE, value).resultOrPartial { error -> MConfigLogger.encodeFail(this, error) }.orElse(null) ?: return ""
         return if (element is JsonPrimitive && value !is Collection<*>) element.asString else element.toString()
@@ -77,60 +69,24 @@ open class ConfigOption<O : Any>(val key: String, val default: O, val codec: Cod
         }
     }
 
-    internal fun loadText(raw: String): Boolean {
-        return load(
-            JsonOps.INSTANCE, when {
-                default is String -> JsonPrimitive(raw)
-                isText -> JsonPrimitive(raw.trim())
-                else -> parseText(raw)
-            }
-        )
-    }
-
     private fun clamp(value: O) = limit?.clamp(value) ?: value
-
-    private fun parseText(raw: String): JsonElement {
-        return try {
-            JsonParser.parseString(raw.trim())
-        } catch (e: JsonParseException) {
-            JsonPrimitive(raw)
-        }
-    }
 }
 
-@Suppress("unused")
 class ColorConfigOption(key: String, default: Color, codec: Codec<Color>, limit: OptionBounds<Color>?, flagId: Int, loader: MConfigLoader) :
-    ConfigOption<Color>(key, default, codec, limit, flagId, true, loader) {
+    ConfigOption<Color>(key, default, codec, limit, flagId, loader) {
     fun getAlpha() = get().alpha / 255f
     fun getRed() = get().red / 255f
     fun getGreen() = get().green / 255f
     fun getBlue() = get().blue / 255f
 }
 
-@Suppress("unused")
 open class ListConfigOption<E : Any>(key: String, default: List<E>, codec: Codec<List<E>>, limit: OptionBounds<List<E>>?, flagId: Int, loader: MConfigLoader, val collapse: Boolean) :
-    ConfigOption<@JvmSuppressWildcards List<E>>(key, default, codec, limit, flagId, false, loader) {
+    ConfigOption<@JvmSuppressWildcards List<E>>(key, default, codec, limit, flagId, loader) {
     override fun set(value: List<E>, sync: Boolean) = super.set(ListCodec.normalize(value, collapse), sync)
-
-    fun addToList(vararg elements: E) {
-        synchronized(this) {
-            set(defaultValue + elements)
-        }
-    }
-
-    fun removeFromList(vararg elements: E) {
-        synchronized(this) {
-            set(defaultValue - elements.toSet())
-        }
-    }
 }
 
-@Suppress("unused")
 class HolderSetConfigOption<E : Any>(key: String, default: List<TagOrElementLocation>, codec: Codec<List<TagOrElementLocation>>, limit: OptionBounds<List<TagOrElementLocation>>?, flagId: Int, loader: MConfigLoader, private val registry: Registry<E>) :
     ListConfigOption<TagOrElementLocation>(key, default, codec, limit, flagId, loader, true) {
-    fun contains(value: E) = contains(registry.wrapAsHolder(value))
-    fun contains(holder: Holder<E>): Boolean = get().any { entry -> if (entry.tag()) holder.`is`(TagKey.create(registry.key(), entry.id())) else holder.`is`(entry.id()) }
-
     fun getHolderSet(): HolderSet<E> {
         val getter: HolderGetter<E> = /*? if >= 1.21.11 {*//*registry*//*?} else {*/registry.asLookup()/*?}*/
         val entries = get()

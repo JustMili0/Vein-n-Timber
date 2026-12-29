@@ -4,7 +4,6 @@ import net.fabricmc.api.ModInitializer;
 import net.justmili.mcl.v1.common.configlib.sync.MConfigSync;
 import net.justmili.mcl.v1.common.resources.util.IdUtil;
 import net.justmili.mcl.v1.common.util.ModUtil;
-import net.justmili.mcl.v1.common.world.util.TickUtil;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,7 +17,6 @@ public class CoreLibs implements ModInitializer {
     @Override
     public void onInitialize() {
         ModUtil.specialInitMessage(LOGGER, NAME, ID, BUILD, ModUtil.VersionType.INTEGRATED);
-        TickUtil.INSTANCE.initServerQueue$Vein_n__Timber_VeinAndTimber();
         MConfigSync.initClientbound();
     }
 

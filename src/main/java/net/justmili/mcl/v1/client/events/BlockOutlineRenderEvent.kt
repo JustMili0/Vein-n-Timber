@@ -1,58 +1,41 @@
-package net.justmili.mcl.v1.client.events;
+package net.justmili.mcl.v1.client.events
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.world.phys.HitResult;
-import org.jetbrains.annotations.Nullable;
+import net.fabricmc.fabric.api.event.Event
+import net.fabricmc.fabric.api.event.EventFactory
+import net.minecraft.world.phys.HitResult
 
-//? if >= 26.1 {
-/*import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
-import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
-*///?} elif >= 1.21.11 {
-/*import net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
-import net.minecraft.client.renderer.state.BlockOutlineRenderState;
-*///?} else {
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
- //?}
+import net.fabricmc.fabric.api.client.rendering.v1./*? if >= 26.1 {*//*level.LevelRenderContext*//*?} elif >= 1.21.11 {*//*world.*//*?}*//*? if < 26.1 {*/WorldRenderContext as LevelRenderContext/*?}*/
+import /*? if < 1.21.11 {*/net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext.BlockOutlineContext as /*?} else {*//*net.minecraft.client.renderer.state.*//*?}*//*? if >= 26.1 {*//*level.*//*?}*/BlockOutlineRenderState
+/*? if >= 1.21.11 {*//*import net.fabricmc.fabric.api.client.rendering.v1./*? if >= 26.1 {*//*level.LevelExtractionContext*//*?} else {*/world.WorldExtractionContext as LevelExtractionContext/*?}*/*//*?}*/
 
-public class BlockOutlineRenderEvent {
+object BlockOutlineRenderEvent {
 
-    public static final Event<RenderPre> RENDER_PRE = EventFactory.createArrayBacked(RenderPre.class, (context, hitResult) -> true, callbacks -> (context, hitResult) -> {
-        boolean shouldRender = true;
-        for (var event : callbacks) {
-            if (!event.onStartRender(context, hitResult)) shouldRender = false;
-        }
-        return shouldRender;
-    });
+    @JvmField
+    val RENDER_PRE: Event<RenderPre> = EventFactory.createArrayBacked(RenderPre::class.java, RenderPre { _, _ -> true }) { callbacks -> { context, target ->
+        callbacks.map { it.onStartRender(context, target) }.all { it } }
+    }
 
     //? if >= 1.21.11 {
-    /*public static final Event<ExtractionPost> EXTRACTION_POST = EventFactory.createArrayBacked(ExtractionPost.class, callbacks -> (context, hitResult) -> {
-        for (var event : callbacks) event.onEndExtraction(context, hitResult);
-    });
+    /*@JvmField
+    val EXTRACTION_POST: Event<ExtractionPost> = EventFactory.createArrayBacked(ExtractionPost::class.java) { callbacks -> { context, hitResult ->
+        callbacks.forEach { it.onEndExtraction(context, hitResult) } }
+    }
 
-    @FunctionalInterface
-    public interface ExtractionPost {
-        void onEndExtraction(/^? if >= 26.1 {^//^LevelExtractionContext^//^?} else {^/WorldExtractionContext/^?}^/ context, @Nullable HitResult hitResult);
+    fun interface ExtractionPost {
+        fun onEndExtraction(context: LevelExtractionContext, hitResult: HitResult?)
     }
     *///?} else {
-    public static final Event<RenderPost> RENDER_POST = EventFactory.createArrayBacked(RenderPost.class, (context, outline) -> true, callbacks -> (context, outline) -> {
-        boolean shouldRender = true;
-        for (var event : callbacks) {
-            if (!event.onEndRender(context, outline)) shouldRender = false;
-        }
-        return shouldRender;
-    });
+    @JvmField
+    val RENDER_POST: Event<RenderPost> = EventFactory.createArrayBacked(RenderPost::class.java, RenderPost { _, _ -> true }) { callbacks -> { context, outline ->
+        callbacks.map { it.onEndRender(context, outline) }.all { it } }
+    }
 
-    @FunctionalInterface
-    public interface RenderPost {
-        boolean onEndRender(WorldRenderContext context, WorldRenderContext.BlockOutlineContext outline);
+    fun interface RenderPost {
+        fun onEndRender(context: LevelRenderContext, outline: BlockOutlineRenderState): Boolean
     }
     //?}
 
-    @FunctionalInterface
-    public interface RenderPre {
-        boolean onStartRender(/*? if >= 26.1 {*//*LevelRenderContext*//*?} else {*/WorldRenderContext/*?}*/ context, /*? if >= 1.21.11 {*//*BlockOutlineRenderState outline*//*?} else {*/@Nullable HitResult hitResult/*?}*/);
+    fun interface RenderPre {
+        fun onStartRender(context: LevelRenderContext, /*? if >= 1.21.11 {*//*outline: BlockOutlineRenderState*//*?} else {*/hitResult: HitResult?/*?}*/): Boolean
     }
 }
