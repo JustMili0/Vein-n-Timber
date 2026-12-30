@@ -15,12 +15,12 @@ public class BreakEffectsPlayer {
     public static void play(ClientLevel level, BreakEffectsPacket packet) {
         if (level == null) return;
 
-        var effects = packet.effectType();
+        var effects = packet.effectType;
         boolean particles = effects.particles();
         if (!particles && effects.soundPercentage() <= 0) return;
 
-        var positions = packet.positions();
-        var stateIds = packet.stateIds();
+        var positions = packet.positions;
+        var stateIds = packet.stateIds;
         for (int index = 0; index < positions.length; index++) {
             boolean sounds = effects.playAt(index);
             if (!particles && !sounds) continue;

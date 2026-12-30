@@ -1,40 +1,38 @@
-package net.justmili.vnt.core.registries.client;
+package net.justmili.vnt.core.registries.client
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
-import net.justmili.mcl.v1.client.events.BlockOutlineRenderEvent;
-import net.justmili.mcl.v1.common.events.MConfigEvents;
-import net.justmili.vnt.VeinAndTimber;
-import net.justmili.vnt.content.mechanics.logic.Timber;
-import net.justmili.vnt.content.mechanics.logic.Veinminer;
-import net.justmili.vnt.content.mechanics.logic.client.TimberOutline;
-import net.justmili.vnt.content.mechanics.logic.client.VeinminerOutline;
+import net.fabricmc.api.EnvType
+import net.fabricmc.api.Environment
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents
+import net.justmili.mcl.v1.common.events.MConfigEvents
+import net.justmili.vnt.VeinAndTimber
+import net.justmili.vnt.content.mechanics.logic.Timber
+import net.justmili.vnt.content.mechanics.logic.Veinminer
+import net.justmili.vnt.content.mechanics.logic.client.TimberOutline
+import net.justmili.vnt.content.mechanics.logic.client.VeinminerOutline
+
+import net.justmili.mcl.v1.client.events.BlockOutlineRenderEvent./*? if < 1.21.11 {*/RENDER_POST/*?} else {*//*RENDER_PRE*//*?}*/ as OUTLINE_EVENT
 
 @Environment(EnvType.CLIENT)
-public class ClientEventRegistry {
+object ClientEventRegistry {
 
-    public static void init() {
+    fun init() {
 
         // Config sync
-        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> refresh());
-        MConfigEvents.SYNC_RECEIVED.register(synchronizer -> {
-            if (!synchronizer.getId().getNamespace().equals(VeinAndTimber.ID)) return;
-            Veinminer.refresh();
-            Timber.refresh();
-            refresh();
-        });
+        CommonLifecycleEvents.TAGS_LOADED.register { _, _ -> refresh() }
+        MConfigEvents.SYNC_RECEIVED.register { synchronizer ->
+            if (synchronizer.id.namespace == VeinAndTimber.ID) {
+                Veinminer.refresh()
+                Timber.refresh()
+                refresh()
+            }
+        }
 
         // Outline rendering
-        BlockOutlineRenderEvent./*? if < 1.21.11 {*/RENDER_POST/*?} else {*//*RENDER_PRE*//*?}*/.register((context, outline, pos) -> {
-            var renderer = VeinminerOutline.getRenderer(pos);
-            if (renderer == null) renderer = TimberOutline.getRenderer(pos);
-            return renderer == null || renderer.render(context, outline);
-        });
+        OUTLINE_EVENT.register { context, outline, pos -> (VeinminerOutline.getRenderer(pos) ?: TimberOutline.getRenderer(pos))?.render(context, outline) ?: true }
     }
 
-    private static void refresh() {
-        VeinminerOutline.refresh();
-        TimberOutline.refresh();
+    private fun refresh() {
+        VeinminerOutline.refresh()
+        TimberOutline.refresh()
     }
 }

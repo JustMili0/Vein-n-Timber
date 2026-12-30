@@ -3,7 +3,7 @@ package net.justmili.vnt.config
 import net.justmili.mcl.v1.common.configlib.*
 import net.justmili.mcl.v1.common.configlib.options.*
 import net.justmili.vnt.VeinAndTimber
-import net.justmili.vnt.content.mechanics.logic.DropPlacements
+import net.justmili.vnt.content.mechanics.logic.DropsSpot
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.server.MinecraftServer
 import net.minecraft.tags.BlockTags
@@ -32,9 +32,9 @@ object Config {
     lateinit var timberTrunkBlocks: HolderSetConfigOption<Block>
     lateinit var timberRegularLeafBlocks: HolderSetConfigOption<Block>
     lateinit var timberSpecialLeafBlocks: HolderSetConfigOption<Block>
-    lateinit var veinDropSpot: ConfigOption<DropPlacements>
-    lateinit var trunkDropSpot: ConfigOption<DropPlacements>
-    lateinit var leavesDropSpot: ConfigOption<DropPlacements>
+    lateinit var veinDropSpot: ConfigOption<DropsSpot>
+    lateinit var trunkDropSpot: ConfigOption<DropsSpot>
+    lateinit var leavesDropSpot: ConfigOption<DropsSpot>
     lateinit var maxVeinSize: ConfigOption<Int>
     lateinit var maxTrunkSize: ConfigOption<Int>
     lateinit var maxLeavesSize: ConfigOption<Int>
@@ -151,8 +151,8 @@ object Config {
                     .addComment("Blocks that can be veinmined")
                     .buildOption()
 
-                veinDropSpot = veinminer.addEnumOption("dropsPlacement", DropPlacements::class.java)
-                    .setDefault(DropPlacements.ORIGIN_POS)
+                veinDropSpot = veinminer.addEnumOption("dropsPlacement", DropsSpot::class.java)
+                    .setDefault(DropsSpot.ORIGIN_POS)
                     .addComment("Where the block drops are all placed")
                     .buildOption()
                 maxVeinSize = veinminer.addIntOption("maxVeinSize")
@@ -193,8 +193,8 @@ object Config {
                     .addComment("Blocks that can be broken as leaves of Nether trees")
                     .buildOption()
 
-                trunkDropSpot = timber.addEnumOption("dropsPlacement", DropPlacements::class.java)
-                    .setDefault(DropPlacements.ORIGIN_XZ)
+                trunkDropSpot = timber.addEnumOption("dropsPlacement", DropsSpot::class.java)
+                    .setDefault(DropsSpot.ORIGIN_POS_XZ)
                     .addComment("Where the trunk blocks' drops are all placed")
                     .buildOption()
 
@@ -213,8 +213,8 @@ object Config {
 
             root.addCategory("leaves") { leaves ->
 
-                leavesDropSpot = leaves.addEnumOption("dropsPlacement", DropPlacements::class.java)
-                    .setDefault(DropPlacements.WHERE_BROKEN)
+                leavesDropSpot = leaves.addEnumOption("dropsPlacement", DropsSpot::class.java)
+                    .setDefault(DropsSpot.BLOCK_POS)
                     .addComment("Where the leaf drops are all placed")
                     .buildOption()
 

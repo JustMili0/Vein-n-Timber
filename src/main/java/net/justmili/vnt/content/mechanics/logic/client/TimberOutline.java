@@ -6,7 +6,6 @@ import net.justmili.mcl.v1.common.search.SearchAlgorithms;
 import net.justmili.mcl.v1.common.util.Maths;
 import net.justmili.vnt.config.Config;
 import net.justmili.vnt.content.mechanics.logic.Timber;
-import net.justmili.vnt.core.util.TreeUtil;
 import net.justmili.vnt.core.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -39,7 +38,7 @@ public class TimberOutline {
 
         if (state.getBlock() != blockCache) {
             blockCache = state.getBlock();
-            logMatch = TreeUtil.isSameLogKind(state);
+            logMatch = Timber.isSameLogKind(state);
         }
         if (!isTree(level, pos, state)) return null;
 
@@ -51,7 +50,7 @@ public class TimberOutline {
         if (!origin.equals(originCache) || tickBucket != tickBucketCache) {
             originCache = origin.immutable();
             tickBucketCache = tickBucket;
-            treeCache = TreeUtil.isTree(level, origin, SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, origin, logMatch, Timber.TRUNK_RADIUS, Timber.TRUNK_SIZE), TreeUtil.isSpecialTrunk(state));
+            treeCache = Timber.isTree(level, origin, SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, origin, logMatch, Timber.TRUNK_RADIUS, Timber.TRUNK_SIZE), Timber.isSpecialTrunk(state));
         }
         return treeCache;
     }

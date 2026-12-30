@@ -1,64 +1,56 @@
-package net.justmili.vnt.content.mechanics.logic;
+package net.justmili.vnt.content.mechanics.logic
 
-import net.justmili.mcl.v1.common.resources.util.TagUtil;
-import net.justmili.mcl.v1.common.search.SearchAlgorithms;
-import net.justmili.vnt.config.Config;
-import net.justmili.vnt.core.util.*;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderSet;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
+import net.justmili.mcl.v1.common.resources.util.TagUtil
+import net.justmili.mcl.v1.common.search.SearchAlgorithms
+import net.justmili.vnt.config.Config
+import net.justmili.vnt.core.util.Util
+import net.justmili.vnt.core.util.Util.contains
+import net.minecraft.core.BlockPos
+import net.minecraft.core.HolderSet
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.Item
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
+import java.util.function.Predicate
 
-import java.util.function.Predicate;
+import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*/v1/*?} else {*//*v2*//*?}*/.ConventionalBlockTags
 
-import net.fabricmc.fabric.api.tag.convention./*? if < 1.21.1 {*/v1/*?} else {*//*v2*//*?}*/.ConventionalBlockTags;
-
-public class Veinminer {
-    public static int SIZE = Config.maxVeinSize.get();
-    public static int RADIUS = (int) (SIZE * 1.5f);
-    private static HolderSet<Block> blocks = HolderSet.direct();
-    private static HolderSet<Item> tools = HolderSet.direct();
+object Veinminer {
+    @JvmField var SIZE = Config.maxVeinSize.get()
+    @JvmField var RADIUS = (SIZE * 1.5f).toInt()
+    private var blocks: HolderSet<Block> = HolderSet.direct()
+    private var tools: HolderSet<Item> = HolderSet.direct()
 
     // Run after config and tags reload
-    public static void refresh() {
-        SIZE = Config.maxVeinSize.get();
-        RADIUS = (int) (SIZE * 1.5f);
-        blocks = Config.veinminerBlocks.getHolderSet();
-        tools = Config.veinminerTools.getHolderSet();
+    fun refresh() {
+        SIZE = Config.maxVeinSize.get()
+        RADIUS = (SIZE * 1.5f).toInt()
+        blocks = Config.veinminerBlocks.getHolderSet()
+        tools = Config.veinminerTools.getHolderSet()
     }
 
-    public static boolean isAllowedBlock(BlockState state) {
-        return blocks.contains(Util.getHolder(state.getBlock()));
-    }
+    private fun isAllowedBlock(state: BlockState) = state in blocks
 
     // Blocks that belong to the same vein as origin, which are the configured blocks similar to it
-    public static Predicate<BlockState> isInSameVeinAs(BlockState origin) {
-        var similar = TagUtil.hasSimilarBlockTags(origin, ConventionalBlockTags.ORES);
-        return state -> isAllowedBlock(state) && similar.test(state);
+    @JvmStatic
+    fun isInSameVeinAs(origin: BlockState): Predicate<BlockState> {
+        val similar = TagUtil.hasSimilarBlockTags(origin, ConventionalBlockTags.ORES)
+        return Predicate { isAllowedBlock(it) && similar.test(it) }
     }
 
-    public static boolean isVeinVisible(Player player, BlockState state) {
-        var tool = player.getMainHandItem();
-        return Config.enableVeinminer.get() && !player.isCreative() && isAllowedBlock(state) && tools.contains(Util.getHolder(tool.getItem())) && tool.isCorrectToolForDrops(state);
+    @JvmStatic
+    fun isVeinVisible(player: Player, state: BlockState): Boolean {
+        val tool = player.mainHandItem
+        return Config.enableVeinminer.get() && !player.isCreative && isAllowedBlock(state) && tool.item in tools && tool.isCorrectToolForDrops(state)
     }
 
-    public static void mineOreVein(ServerLevel level, ServerPlayer player, BlockState oldState, BlockState newState, BlockPos pos, boolean wasDestroyed) {
-        if (!wasDestroyed || !(isVeinVisible(player, oldState) && Util.isShiftRequired(player, Config.shiftToVeinmine))) return;
+    fun mineOreVein(level: ServerLevel, player: ServerPlayer, oldState: BlockState, newState: BlockState, pos: BlockPos, wasDestroyed: Boolean) {
+        if (!wasDestroyed || !(isVeinVisible(player, oldState) && Util.isShiftRequired(player, Config.shiftToVeinmine))) return
 
         // Mine ore vein and play effects
-        var tool = player.getMainHandItem();
-        var ores = SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, pos, isInSameVeinAs(oldState), RADIUS, SIZE);
-        var effects = new BreakEffectsBatch(BreakEffectType.VEIN, ores.size());
-        for (var ore : ores) {
-            if (!level.mayInteract(player, ore)) continue;
-            if (!BlockBreaking.canAfford(tool)) break; // Stop if tool durability is <= 1
-            BlockBreaking.destroy(level, player, tool, level.getBlockState(ore), newState, pos, ore, Config.veinDropSpot.get(), effects, true);
-        }
-        BlockBreaking.playEffects(level, effects);
+        val ores = SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, pos, isInSameVeinAs(oldState), RADIUS, SIZE)
+        Util.destroyAll(level, player, player.mainHandItem, newState, pos, ores, BreakEffectType.VEIN, Config.veinDropSpot.get())
     }
 }

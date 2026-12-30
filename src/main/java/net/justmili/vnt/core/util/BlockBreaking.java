@@ -5,12 +5,11 @@ import net.justmili.mcl.v1.common.world.util.ItemUtil;
 import net.justmili.mcl.v1.common.world.util.LevelUtil;
 import net.justmili.mcl.v1.common.world.util.Sounds;
 import net.justmili.vnt.content.mechanics.logic.BreakEffectType;
-import net.justmili.vnt.content.mechanics.logic.DropPlacements;
+import net.justmili.vnt.content.mechanics.logic.DropsSpot;
 import net.justmili.vnt.core.network.BreakEffectsPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -34,11 +33,11 @@ public class BlockBreaking {
         return tool.getMaxDamage() - tool.getDamageValue() > 1;
     }
 
-    public static void destroy(ServerLevel level, ServerPlayer player, ItemStack tool, BlockState oldState, BlockState newState, BlockPos origin, BlockPos pos, DropPlacements dropPlace, BreakEffectsBatch effects, boolean damageTool) {
-        Consumer<List<ItemStack>> drops = dropPlace == DropPlacements.WHERE_BROKEN? null : stacks -> {
+    public static void destroy(ServerLevel level, ServerPlayer player, ItemStack tool, BlockState oldState, BlockState newState, BlockPos origin, BlockPos pos, DropsSpot dropPlace, BreakEffectsBatch effects, boolean damageTool) {
+        Consumer<List<ItemStack>> drops = dropPlace == DropsSpot.BLOCK_POS? null : stacks -> {
             var dropPos = dropPlace.posByPlace(pos, origin, player);
             for (var stack : stacks) {
-                if (dropPlace == DropPlacements.PLAYER_INV) {
+                if (dropPlace == DropsSpot.PLAYER_INV) {
                     ItemUtil.give(player, stack);
                 } else {
                     Block.popResource(level, dropPos, stack);

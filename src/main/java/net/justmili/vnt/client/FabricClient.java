@@ -10,7 +10,7 @@ public class FabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.INSTANCE.initClient();
-        ClientPacketRegistry.init();
-        ClientEventRegistry.init();
+        ClientPacketRegistry.INSTANCE.init();
+        ClientEventRegistry.INSTANCE.init();
     }
 }
