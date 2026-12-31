@@ -28,6 +28,6 @@ object TagUtil {
             val path = id.path
             if (path.startsWith(prefix) || path.endsWith(suffix)) similarTags.add(key)
         }
-        return Predicate { other -> other.block == state.block || similarTags.any { other.`is`(it) } }
+        return { other -> other.block == state.block || similarTags.any { other.`is`(it) } }
     }
 }

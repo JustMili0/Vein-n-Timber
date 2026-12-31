@@ -17,17 +17,14 @@ import net.minecraft.world.level.block.state.BlockState
 
 object Util {
 
-    @JvmStatic
     fun getHolder(block: Block): Holder<Block> = BuiltInRegistries.BLOCK.wrapAsHolder(block)
 
-    @JvmStatic
     fun getHolder(item: Item): Holder<Item> = BuiltInRegistries.ITEM.wrapAsHolder(item)
 
     operator fun HolderSet<Block>.contains(state: BlockState) = contains(getHolder(state.block))
 
     operator fun HolderSet<Item>.contains(item: Item) = contains(getHolder(item))
 
-    @JvmStatic
     fun isShiftRequired(player: Player, option: ConfigOption<Boolean>) = option.get() == player.isShiftKeyDown
 
     // Destroys blocks one by one until the tool cannot afford more, then plays the break effects

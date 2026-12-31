@@ -40,8 +40,7 @@ object Config {
     lateinit var maxLeavesSize: ConfigOption<Int>
     lateinit var enableVeinminer: ConfigOption<Boolean>
     lateinit var enableTimber: ConfigOption<Boolean>
-
-    //lateinit var enableTimberReplant: ConfigOption<Boolean>
+    lateinit var enableTimberReplant: ConfigOption<Boolean>
     lateinit var shiftToVeinmine: ConfigOption<Boolean>
     lateinit var shiftToTimber: ConfigOption<Boolean>
     lateinit var doNetherTreeTimber: ConfigOption<Boolean>
@@ -117,11 +116,10 @@ object Config {
                 .addComment("Enables Timber (Tree chop)")
                 .buildOption()
 
-            // TODO: add the feature for this key
-            //enableTimberReplant = root.addBoolOption("enableTimberReplant")
-            //    .setDefault(false)
-            //    .addComment("Enables auto-replanting for Timber")
-            //    .buildOption();
+            enableTimberReplant = root.addBoolOption("enableTimberReplant")
+                .setDefault(false)
+                .addComment("[NOT IMPLEMENTED YET] Enables auto-replanting for Timber")
+                .buildOption()
 
             root.addCategory("veinminer") { veinminer ->
                 shiftToVeinmine = veinminer.addBoolOption("requireShift")

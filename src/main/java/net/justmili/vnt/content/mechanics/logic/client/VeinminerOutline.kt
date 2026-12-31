@@ -1,40 +1,39 @@
-package net.justmili.vnt.content.mechanics.logic.client;
+package net.justmili.vnt.content.mechanics.logic.client
 
-import net.justmili.mcl.v1.client.rendering.util.BlockGroupOutlineRenderer;
-import net.justmili.mcl.v1.client.util.GameUtil;
-import net.justmili.vnt.config.Config;
-import net.justmili.vnt.content.mechanics.logic.Veinminer;
-import net.justmili.vnt.core.util.Util;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
+import net.justmili.mcl.v1.client.rendering.util.BlockGroupOutlineRenderer
+import net.justmili.mcl.v1.client.util.GameUtil
+import net.justmili.vnt.config.Config
+import net.justmili.vnt.content.mechanics.logic.Veinminer
+import net.justmili.vnt.core.util.Util
+import net.minecraft.core.BlockPos
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
+import java.util.function.Predicate
 
-import java.util.function.Predicate;
-
-public class VeinminerOutline {
-    private static Predicate<BlockState> oreMatch = state -> false;
-    private static final BlockGroupOutlineRenderer RENDERER = new BlockGroupOutlineRenderer(state -> oreMatch.test(state), Veinminer.RADIUS, Veinminer.SIZE, true);
-    private static Block blockCache;
+object VeinminerOutline {
+    private var blockMatch = Predicate<BlockState> { false }
+    private val RENDERER = BlockGroupOutlineRenderer({ blockMatch.test(it) }, Veinminer.RADIUS, Veinminer.SIZE, true)
+    private var blockCache: Block? = null
 
     // Run after config reload
-    public static void refresh() {
-        RENDERER.setBounds(Veinminer.RADIUS, Veinminer.SIZE);
+    fun refresh() {
+        RENDERER.setBounds(Veinminer.RADIUS, Veinminer.SIZE)
     }
 
     // Get the outline renderer for the whole ore vein when the player looks at an ore with a pickaxe in hand, otherwise null
-    public static BlockGroupOutlineRenderer getRenderer(BlockPos pos) {
-        var player = GameUtil.getPlayer();
-        var level = GameUtil.getLevel();
-        if (player == null || level == null) return null;
+    fun getRenderer(pos: BlockPos): BlockGroupOutlineRenderer? {
+        val player = GameUtil.player ?: return null
+        val level = GameUtil.level ?: return null
 
-        var state = level.getBlockState(pos);
-        if (!Veinminer.isVeinVisible(player, state) || !Util.isShiftRequired(player, Config.shiftToVeinmine)) return null;
+        val state = level.getBlockState(pos)
+        if (!Veinminer.isVeinVisible(player, state) || !Util.isShiftRequired(player, Config.shiftToVeinmine)) return null
 
-        if (state.getBlock() != blockCache) {
-            blockCache = state.getBlock();
-            oreMatch = Veinminer.isInSameVeinAs(state);
+        if (state.block != blockCache) {
+            blockCache = state.block
+            blockMatch = Veinminer.isInSameVeinAs(state)
         }
 
-        return RENDERER.setColor(Config.outlineColor.getAlpha(), Config.outlineColor.getRed(), Config.outlineColor.getGreen(), Config.outlineColor.getBlue());
+        val color = Config.outlineColor
+        return RENDERER.setColor(color.getAlpha(), color.getRed(), color.getGreen(), color.getBlue())
     }
 }

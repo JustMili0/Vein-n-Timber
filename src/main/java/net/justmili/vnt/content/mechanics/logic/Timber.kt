@@ -19,9 +19,9 @@ import java.util.function.Predicate
 /*? if < 26.2 {*/import net.minecraft.tags.BlockTags/*?} else {*//*import net.minecraft.tags.BlockItemTags*//*?}*/
 
 object Timber {
-    @JvmField var TRUNK_SIZE = Config.maxTrunkSize.get()
-    @JvmField var TRUNK_RADIUS = TRUNK_SIZE / 4
-    @JvmField var LEAVES_SIZE = Config.maxLeavesSize.get()
+    var TRUNK_SIZE = Config.maxTrunkSize.get()
+    var TRUNK_RADIUS = TRUNK_SIZE / 4
+    var LEAVES_SIZE = Config.maxLeavesSize.get()
     private var tools: HolderSet<Item> = HolderSet.direct()
     private var trunkBlocks: HolderSet<Block> = HolderSet.direct()
     private var regularLeafBlocks: HolderSet<Block> = HolderSet.direct()
@@ -38,24 +38,38 @@ object Timber {
         specialLeafBlocks = Config.timberSpecialLeafBlocks.getHolderSet()
     }
 
-    private fun isAllowedTrunk(state: BlockState) = state in trunkBlocks
+    fun destroyTree(level: ServerLevel, player: ServerPlayer, oldState: BlockState, newState: BlockState, pos: BlockPos, wasDestroyed: Boolean) {
+        if (!wasDestroyed || !(isTrunkVisible(player, oldState) && Util.isShiftRequired(player, Config.shiftToTimber))) return
 
-    @JvmStatic
+        val nether = isSpecialTrunk(oldState)
+        val logs = SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, pos, isSameLogKind(oldState), TRUNK_RADIUS, TRUNK_SIZE)
+        if (!isTree(level, pos, logs, nether)) return
+        val leaves = getConnectedLeaves(level, pos, logs, LEAVES_SIZE, nether)
+
+        var leavesDropPlace = Config.leavesDropSpot.get()
+        if (!Config.doLeafDrops.get() && (leavesDropPlace == DropsSpot.PLAYER_POS || leavesDropPlace == DropsSpot.PLAYER_INV)) leavesDropPlace = DropsSpot.BLOCK_POS
+
+        // Chop tree and play effects
+        val tool = player.mainHandItem
+        Util.destroyAll(level, player, tool, newState, pos, logs, BreakEffectType.TRUNK, Config.trunkDropSpot.get())
+        if (Config.doLeafBreaking.get()) Util.destroyAll(level, player, tool, newState, pos, leaves, BreakEffectType.LEAVES, leavesDropPlace, Config.doLeavesDamageTool.get())
+        if (Config.enableTimberReplant.get()) replantTree()
+    }
+
+    fun replantTree() {
+        // TODO: Implement
+    }
+
+    fun isTree(level: Level, origin: BlockPos, logs: List<BlockPos>, special: Boolean) = isNaturalLeafConnected(level, origin, special) || logs.asReversed().any { isNaturalLeafConnected(level, it, special) }
+
+    fun isTrunkVisible(player: Player, state: BlockState) = Config.enableTimber.get() && !player.isCreative && isAllowedTrunk(state) && (Config.doNetherTreeTimber.get() || !isSpecialTrunk(state)) && player.mainHandItem.item in tools
+
     fun isSpecialTrunk(state: BlockState) = state.`is`(/*? if < 26.2 {*/BlockTags.CRIMSON_STEMS/*?} else {*//*BlockItemTags.CRIMSON_STEMS.block()*//*?}*/) || state.`is`(/*? if < 26.2 {*/BlockTags.WARPED_STEMS/*?} else {*//*BlockItemTags.WARPED_STEMS.block()*//*?}*/)
 
     // Matches logs of the same kind as log, so special and regular trees don't mix when touching
-    @JvmStatic
     fun isSameLogKind(log: BlockState) = Predicate<BlockState> { isAllowedTrunk(it) && isSpecialTrunk(it) == isSpecialTrunk(log) }
 
-    @JvmStatic
-    fun isTrunkVisible(player: Player, state: BlockState) = Config.enableTimber.get() && !player.isCreative && isAllowedTrunk(state) && (Config.doNetherTreeTimber.get() || !isSpecialTrunk(state)) && player.mainHandItem.item in tools
-
-    @JvmStatic
-    fun isTree(level: Level, origin: BlockPos, logs: List<BlockPos>, special: Boolean): Boolean {
-        if (isNaturalLeafConnected(level, origin, special)) return true
-        // Go from the furthest first since leaves are likely to be far away from origin
-        return logs.asReversed().any { isNaturalLeafConnected(level, it, special) }
-    }
+    private fun isAllowedTrunk(state: BlockState) = state in trunkBlocks
 
     private fun getConnectedLeaves(level: Level, origin: BlockPos, logs: List<BlockPos>, maxSize: Int, special: Boolean): List<BlockPos> {
         val origins = ArrayList(logs)
@@ -75,22 +89,5 @@ object Timber {
     private fun isNaturalLeaf(state: BlockState, special: Boolean): Boolean {
         if (special) return state in specialLeafBlocks
         return state in regularLeafBlocks && state.hasProperty(LeavesBlock.PERSISTENT) && !state.getValue(LeavesBlock.PERSISTENT)
-    }
-
-    fun chopDownTree(level: ServerLevel, player: ServerPlayer, oldState: BlockState, newState: BlockState, pos: BlockPos, wasDestroyed: Boolean) {
-        if (!wasDestroyed || !(isTrunkVisible(player, oldState) && Util.isShiftRequired(player, Config.shiftToTimber))) return
-
-        val nether = isSpecialTrunk(oldState)
-        val logs = SearchAlgorithms.BREADTH_FIRST_SEARCH.search(level, pos, isSameLogKind(oldState), TRUNK_RADIUS, TRUNK_SIZE)
-        if (!isTree(level, pos, logs, nether)) return
-        val leaves = getConnectedLeaves(level, pos, logs, LEAVES_SIZE, nether)
-
-        var leavesDropPlace = Config.leavesDropSpot.get()
-        if (!Config.doLeafDrops.get() && (leavesDropPlace == DropsSpot.PLAYER_POS || leavesDropPlace == DropsSpot.PLAYER_INV)) leavesDropPlace = DropsSpot.BLOCK_POS
-
-        // Chop tree and play effects
-        val tool = player.mainHandItem
-        Util.destroyAll(level, player, tool, newState, pos, logs, BreakEffectType.TRUNK, Config.trunkDropSpot.get())
-        if (Config.doLeafBreaking.get()) Util.destroyAll(level, player, tool, newState, pos, leaves, BreakEffectType.LEAVES, leavesDropPlace, Config.doLeavesDamageTool.get())
     }
 }

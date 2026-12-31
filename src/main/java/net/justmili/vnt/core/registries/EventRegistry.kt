@@ -2,7 +2,6 @@ package net.justmili.vnt.core.registries
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.justmili.mcl.v1.common.events.PlayerEvents
 import net.justmili.vnt.config.Config
 import net.justmili.vnt.content.mechanics.logic.Timber
@@ -21,8 +20,8 @@ object EventRegistry {
 
         // Feature execution
         PlayerEvents.BREAK_BLOCK.register { level, player, oldState, newState, pos, wasDestroyed ->
-            Veinminer.mineOreVein(level, player, oldState, newState, pos, wasDestroyed)
-            Timber.chopDownTree(level, player, oldState, newState, pos, wasDestroyed)
+            Veinminer.destroyVein(level, player, oldState, newState, pos, wasDestroyed)
+            Timber.destroyTree(level, player, oldState, newState, pos, wasDestroyed)
         }
     }
 
