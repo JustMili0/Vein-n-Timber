@@ -1,118 +1,93 @@
-package net.justmili.vnt.core.util;
+package net.justmili.vnt.core.util
 
-import net.justmili.mcl.v1.common.network.util.NetUtil;
-import net.justmili.mcl.v1.common.world.util.ItemUtil;
-import net.justmili.mcl.v1.common.world.util.LevelUtil;
-import net.justmili.mcl.v1.common.world.util.Sounds;
-import net.justmili.vnt.content.mechanics.logic.BreakEffectType;
-import net.justmili.vnt.content.mechanics.logic.DropsSpot;
-import net.justmili.vnt.core.network.BreakEffectsPacket;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
+import net.justmili.mcl.v1.common.network.util.NetUtil
+import net.justmili.mcl.v1.common.world.util.ItemUtil.give
+import net.justmili.mcl.v1.common.world.util.LevelUtil.breakBlock
+import net.justmili.mcl.v1.common.world.util.Sounds
+import net.justmili.vnt.content.mechanics.logic.BreakEffectType
+import net.justmili.vnt.content.mechanics.logic.DropsSpot
+import net.justmili.vnt.core.network.BreakEffectsPacket
+import net.minecraft.core.BlockPos
+import net.minecraft.core.particles.BlockParticleOption
+import net.minecraft.core.particles.ParticleTypes
+import net.minecraft.network.protocol.Packet
+import net.minecraft.network.protocol.game.ClientboundLevelEventPacket
+import net.minecraft.network.protocol.game.ClientboundSoundPacket
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.sounds.SoundSource
+import net.minecraft.tags.BlockTags
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
+import java.util.function.Consumer
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Consumer;
+object BlockBreaking {
+    private const val EFFECTS_RANGE_SQR = 4096
 
-public class BlockBreaking {
-    private static final double EFFECTS_RANGE = 64;
+    fun canAfford(tool: ItemStack) = !tool.isDamageableItem || tool.maxDamage - tool.damageValue > 1
 
-    public static boolean canAfford(ItemStack tool) {
-        if (!tool.isDamageableItem()) return true;
-        return tool.getMaxDamage() - tool.getDamageValue() > 1;
-    }
-
-    public static void destroy(ServerLevel level, ServerPlayer player, ItemStack tool, BlockState oldState, BlockState newState, BlockPos origin, BlockPos pos, DropsSpot dropPlace, BreakEffectsBatch effects, boolean damageTool) {
-        Consumer<List<ItemStack>> drops = dropPlace == DropsSpot.BLOCK_POS? null : stacks -> {
-            var dropPos = dropPlace.posByPlace(pos, origin, player);
-            for (var stack : stacks) {
-                if (dropPlace == DropsSpot.PLAYER_INV) {
-                    ItemUtil.give(player, stack);
-                } else {
-                    Block.popResource(level, dropPos, stack);
-                }
+    fun destroy(level: ServerLevel, player: ServerPlayer, tool: ItemStack, oldState: BlockState, newState: BlockState, origin: BlockPos, pos: BlockPos, dropPlace: DropsSpot, effects: BreakEffectsBatch, damageTool: Boolean) {
+        val drops = if (dropPlace == DropsSpot.BLOCK_POS) null else Consumer<List<ItemStack>> { stacks ->
+            val dropPos = dropPlace.posByPlace(pos, origin, player)
+            for (stack in stacks) {
+                if (dropPlace == DropsSpot.PLAYER_INV) player.give(stack) else Block.popResource(level, dropPos, stack)
             }
-        };
-        if (!LevelUtil.breakBlock(level, player, tool, oldState, newState, pos, drops, oldState.is(BlockTags.LEAVES)? Block.UPDATE_CLIENTS : Block.UPDATE_ALL, true, false, damageTool, false)) return;
-        effects.add(pos, oldState);
+        }
+        val updateFlags = if (oldState.`is`(BlockTags.LEAVES)) Block.UPDATE_CLIENTS else Block.UPDATE_ALL
+        if (level.breakBlock(player, tool, oldState, newState, pos, drops, updateFlags, requireCorrectTool = true, destroyUnbreakable = false, damageTool = damageTool, breakEffects = false)) effects.add(pos, oldState)
     }
 
     // Send the effects of every block in the batch at once, one packet per client with the mod instead of one per block
-    public static void playEffects(ServerLevel level, BreakEffectsBatch effects) {
-        var effectType = effects.effectType();
-        var positions = effects.positions();
-        if (positions.length == 0) return;
-        var stateIds = effects.stateIds();
+    fun playEffects(level: ServerLevel, effects: BreakEffectsBatch) {
+        val effectType = effects.effectType()
+        val positions = effects.positions()
+        if (positions.isEmpty()) return
+        val stateIds = effects.stateIds()
 
-        var packet = new BreakEffectsPacket(effectType, stateIds, positions);
-        var vanillaPlayers = new ArrayList<ServerPlayer>();
-        for (var player : level.players()) {
-            // Clients with the mod play the effects with their own config, the rest get the server defaults
-            if (!NetUtil.canSend(player, packet)) {
-                vanillaPlayers.add(player);
-            } else if (isInEffectsRange(player, positions)) {
-                NetUtil.send(player, packet);
-            }
+        val packet = BreakEffectsPacket(effectType, stateIds, positions)
+        // Clients with the mod play the effects with their own config, the rest get the server defaults
+        val [modded, vanilla] = level.players().partition { NetUtil.canSend(it, packet) }
+        for (player in modded) {
+            if (isInEffectsRange(player, positions)) NetUtil.send(player, packet)
         }
 
-        if (!vanillaPlayers.isEmpty()) playVanillaEffects(level, vanillaPlayers, effectType, positions, stateIds);
+        if (vanilla.isNotEmpty()) playVanillaEffects(level, vanilla, effectType, positions, stateIds)
     }
 
-    private static boolean isInEffectsRange(ServerPlayer player, long[] positions) {
-        double rangeSqr = EFFECTS_RANGE * EFFECTS_RANGE;
-        for (var position : positions) {
-            if (player.distanceToSqr(BlockPos.getX(position), BlockPos.getY(position), BlockPos.getZ(position)) <= rangeSqr) return true;
-        }
-        return false;
-    }
+    private fun isInEffectsRange(player: ServerPlayer, positions: LongArray) = positions.any { player.distanceToSqr(BlockPos.getX(it).toDouble(), BlockPos.getY(it).toDouble(), BlockPos.getZ(it).toDouble()) <= EFFECTS_RANGE_SQR }
 
-    private static void playVanillaEffects(ServerLevel level, List<ServerPlayer> players, BreakEffectType effectType, long[] positions, int[] stateIds) {
-        boolean particles = effectType.particles();
-        double rangeSqr = EFFECTS_RANGE * EFFECTS_RANGE;
+    private fun playVanillaEffects(level: ServerLevel, players: List<ServerPlayer>, effectType: BreakEffectType, positions: LongArray, stateIds: IntArray) {
+        val particles = effectType.particles()
 
-        for (int index = 0; index < positions.length; index++) {
-            boolean sounds = effectType.playAt(index);
-            if (!particles && !sounds) continue;
+        for (index in positions.indices) {
+            val sounds = effectType.playAt(index)
+            if (!particles && !sounds) continue
 
-            var pos = BlockPos.of(positions[index]);
-            var state = Block.stateById(stateIds[index]);
-            int x = pos.getX();
-            int y = pos.getY();
-            int z = pos.getZ();
+            val pos = BlockPos.of(positions[index])
+            val state = Block.stateById(stateIds[index])
+            val x = pos.x.toDouble()
+            val y = pos.y.toDouble()
+            val z = pos.z.toDouble()
 
             // Build packet once, it's the same for everyone
-            Packet<?> packet = null;
-            if (particles && sounds) {
+            val packet: Packet<*>? = when {
                 // LevelEvent constant name changed in 26.3 so it's just better to use the numerical value
-                packet = new ClientboundLevelEventPacket(2001, pos, stateIds[index], false);
-            } else if (sounds) {
-                var sound = Sounds.of(state, level);
-                var breakSound = Sounds.getBreakSound(sound);
-                if (breakSound != null) packet = new ClientboundSoundPacket(
-                    breakSound, SoundSource.BLOCKS, x, y, z,
-                    Sounds.getBlockVol(sound), Sounds.getBlockPch(sound), level.getRandom().nextLong()
-                );
+                particles && sounds -> ClientboundLevelEventPacket(2001, pos, stateIds[index], false)
+                sounds -> {
+                    val sound = Sounds.of(state, level)
+                    Sounds.getBreakSound(sound)?.let { ClientboundSoundPacket(it, SoundSource.BLOCKS, x, y, z, Sounds.getBlockVol(sound), Sounds.getBlockPch(sound), level.getRandom().nextLong()) }
+                }
+                else -> null
             }
-            var particle = !sounds ? new BlockParticleOption(ParticleTypes.BLOCK, state) : null;
+            val particle = if (sounds) null else BlockParticleOption(ParticleTypes.BLOCK, state)
 
-            for (var player : players) {
-                if (player.distanceToSqr(x, y, z) > rangeSqr) continue;
-
+            for (player in players) {
+                if (player.distanceToSqr(x, y, z) > EFFECTS_RANGE_SQR) continue
                 if (packet != null) {
-                    player.connection.send(packet);
-                } else {
-                    level.sendParticles(player, particle, false, /*? if >= 1.21.4 {*//*false, *//*?}*/x, y, z, 20, 0.3, 0.3, 0.3, 0.05);
+                    player.connection.send(packet)
+                } else if (particle != null) {
+                    level.sendParticles(player, particle, false, /*? if >= 1.21.4 {*//*false, *//*?}*/x, y, z, 20, 0.3, 0.3, 0.3, 0.05)
                 }
             }
         }

@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation
 data class BreakEffectsPacket(val effectType: BreakEffectType, val stateIds: IntArray, val positions: LongArray) : ModdedPayload {
 
     override fun write(buf: FriendlyByteBuf) {
-        buf.writeEnum(effectType)
+        buf.writeVarInt(effectType.ordinal)
         buf.writeVarInt(positions.size)
         if (positions.isEmpty()) return
 
@@ -61,7 +61,7 @@ data class BreakEffectsPacket(val effectType: BreakEffectType, val stateIds: Int
         @JvmField val CHANNEL = NetUtil.Channel(VeinAndTimber.asId("block_break_effects")) { read(it) }
 
         private fun read(buf: FriendlyByteBuf): BreakEffectsPacket {
-            val effectType = buf.readEnum(BreakEffectType::class.java)
+            val effectType = buf.readVarInt().let { BreakEffectType.entries.getOrNull(it) ?: throw DecoderException("Invalid break effect type $it") }
             val count = buf.readVarInt()
             // Throw if block count is larger than what's left to read
             if (count < 0 || count > buf.readableBytes()) throw DecoderException("Invalid block count $count")

@@ -14,7 +14,7 @@ enum class BreakEffectType {
         LEAVES -> Config.doLeafBreakParticles.get()
     }
 
-    fun soundPercentage(): Float = when (this) {
+    fun volume(): Float = when (this) {
         VEIN -> Config.veinBreakVolume.get()
         TRUNK -> Config.trunkBreakVolume.get()
         LEAVES -> Config.leavesBreakVolume.get()
@@ -22,7 +22,7 @@ enum class BreakEffectType {
 
     // Return whether the block at this index plays its break sound, spreading the sounds evenly over the group
     fun playAt(index: Int): Boolean {
-        val soundPercentage = soundPercentage()
+        val soundPercentage = volume()
         return soundPercentage > 0 && ceil((index + 1) * soundPercentage) > ceil(index * soundPercentage)
     }
 }
